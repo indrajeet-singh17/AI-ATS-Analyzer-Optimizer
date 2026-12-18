@@ -1,4 +1,4 @@
-# Known defects after Phase 2
+# Known defects after Phase 3
 
 Tests marked **KNOWN DEFECT** deliberately assert observed bugs. A green test reproduces
 the problem. Replace these expectations with the intended behavior when the fix lands.
@@ -22,10 +22,10 @@ zero scores and empty findings. The upload flow tests cover retry after 502, 503
   fixture source uses extra comment lines before the table to exercise successful extraction.
   Compact PDFs may still fail. The suite does not test OCR or complex layouts.
 - Extension or MIME alone can pass the upload filter. Legacy DOC is accepted without a dedicated parser.
-- CORS allows unlisted origins. Request throttling and Helmet are absent.
+- Quotas and concurrency counters are process-local. Restarts reset them and replicas do not share them.
 - The model chain can outlast the browser timeout. Provider availability, retries and live
   responses are outside these isolated tests.
 - Model-generated scores lack a deterministic rubric. Rewrites lack source verification.
 - Browser tests cover page behavior in jsdom. They do not test deployed routing, Axios
   transport, visual layout or a live browser-to-server session.
-- Parser errors and filenames may expose sensitive details. Use synthetic fixtures only.
+- Parser logs can still contain errors and original filenames. Use synthetic fixtures only.

@@ -1,7 +1,11 @@
-# API contract after Phase 2
+# API contract after Phase 3
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
+The server assigns an X-Request-Id to each request. Origins must match the configured
+allowlist. Unlisted origins receive 403 without CORS approval. Requests without Origin
+remain supported. Approved preflights advertise GET and POST with Accept and Content-Type.
+Credentials are disabled. See the [configuration guide](../README.md#backend-configuration).
 
 ## GET /health
 
@@ -16,7 +20,9 @@ and waits up to 120 seconds.
 | Field | Behavior |
 | --- | --- |
 | resume | One file, 5 MiB limit. The filter accepts a pdf, docx or doc extension OR a recognized PDF or Word MIME type. |
-| jobDescription | Optional. Strings are trimmed and truncated to 5,000 UTF-16 code units. Other values become an empty string. |
+| jobDescription | Optional single string. Trimmed before checking the 5,000 UTF-16 code unit limit. Defaults to an empty string. |
+
+Unknown text fields, repeated descriptions and non-multipart requests are rejected.
 
 PDF extraction uses pdf-parse. Word files are passed to Mammoth, including legacy DOC
 files for which extraction is unreliable. Fewer than 50 cleaned characters results in 422.
@@ -48,16 +54,19 @@ router state. ResultsPage prefers router state and redirects to /upload when bot
 
 ### Errors
 
-The application error envelope is `{ success: false, error: { code, message } }`.
+The application error envelope is `{ success: false, error: { code, message, requestId } }`.
 UploadPage reads error.message. Current examples follow.
 
 | HTTP | Code | Condition |
 | --- | --- | --- |
-| 400 | INVALID_REQUEST | Missing file |
+| 400 | INVALID_REQUEST | Missing file, malformed form or invalid fields |
 | 400 | UNSUPPORTED_FILE_TYPE | File filter rejects both extension and MIME type |
+| 403 | ORIGIN_DENIED | Unlisted origin |
 | 422 | PARSE_FAILED | Parser failure or insufficient cleaned text |
+| 429 | RATE_LIMIT_EXCEEDED | General or analysis quota exceeded. Check Retry-After in seconds. |
 | 500 | LIMIT_FILE_SIZE | Multer file-size limit exceeded |
 | 500 | INTERNAL_SERVER_ERROR | Default when no more specific status or code exists |
 | 502 | AI_RESPONSE_INVALID | Last model returned invalid or empty analysis |
 | 503 | AI_SERVICE_UNAVAILABLE | Missing usable key or final provider failure |
+| 503 | ANALYSIS_BUSY | All analysis slots occupied |
 | 504 | ANALYSIS_TIMEOUT | Final attempt failed with an identifiable timeout |

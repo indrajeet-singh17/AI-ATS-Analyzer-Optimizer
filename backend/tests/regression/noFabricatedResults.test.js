@@ -4,9 +4,9 @@ const { api, env, provider } = require('../helpers/testApp');
 const { docx } = require('../fixtures/resumeSamples');
 
 async function expectFailure(status, code) {
-  const { body } = await api.post('/api/resume/analyze')
+  const { body, headers } = await api.post('/api/resume/analyze')
     .attach('resume', docx, 'resume.docx').expect(status);
-  assert.deepEqual(body, { success: false, error: { code, message: body.error.message } });
+  assert.deepEqual(body, { success: false, error: { code, message: body.error.message, requestId: headers['x-request-id'] } });
   assert.ok(body.error.message);
   assert.doesNotMatch(body.error.message, /private|synthesized/);
 }

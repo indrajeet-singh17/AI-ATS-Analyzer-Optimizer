@@ -24,7 +24,31 @@ ResumeOptimierAi/
 └── backend/      # Express backend service
 ```
 
-## Phase 1 regression tests
+## Backend configuration
+
+Use the repository root [.env.example](.env.example) as a guide. The backend validates
+configuration before listening. For production set NODE_ENV=production, FRONTEND_URL
+to the exact frontend origin, and OPENROUTER_API_KEY to a non-placeholder backend secret.
+Startup validates presence and format, without contacting OpenRouter. Use only a trusted
+HTTPS endpoint for OPENROUTER_BASE_URL. Development and test can start without a key.
+
+ADDITIONAL_ORIGINS accepts comma-separated exact origins, without paths or wildcards.
+Development also allows localhost ports 5173 and 3000 over HTTP. Production sends HSTS.
+Requests without an Origin header are allowed and still subject to limits.
+
+| Setting | Default | Scope |
+| --- | --- | --- |
+| API_MAX_REQUESTS / API_WINDOW_MS | 100 / 60000 | Per client IP, including health checks |
+| ANALYSIS_MAX_REQUESTS / ANALYSIS_WINDOW_MS | 10 / 60000 | Per client IP for analysis attempts, including invalid forms |
+| ANALYSIS_MAX_CONCURRENT | 4 | Per process, covering upload through controller completion |
+| TRUST_PROXY_HOPS | 0 | Direct connections ignore forwarded client addresses |
+
+These starting limits require tuning against deployment traffic. Counters live in memory.
+Approved CORS preflights terminate before quotas. Configure a positive proxy hop count
+only when every path has that fixed number of trusted proxies and direct access is blocked.
+Otherwise forwarded addresses may be spoofed or many users may share a single quota.
+
+## Regression tests
 
 From the repository root, use Node.js 22 and npm (verified locally with Node 22.21.0 and npm 10.9.4).
 For a clean checkout, install both sets of locked dependencies including development packages.

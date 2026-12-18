@@ -9,11 +9,15 @@ function substitute(id, exports) {
   require.cache[filename] = { id: filename, filename, loaded: true, exports };
 }
 
-const env = { NODE_ENV: 'test', OPENROUTER_API_KEY: 'fixture-only' };
+const { parseEnvironment } = require('../../src/schemas/environment.schema');
+const env = parseEnvironment({ NODE_ENV: 'test', OPENROUTER_API_KEY: 'fixture-only' });
 const provider = mock.fn(async () => { throw new Error('Unexpected test provider request'); });
 substitute('../../src/config/env', env);
 substitute('../../src/services/openrouter.client', { callOpenRouterModel: provider });
-substitute('../../src/utils/logger', { info() {}, warn() {}, error() {} });
+substitute('../../src/utils/logger', { info() {}, warn() {}, error() {}, requestFailure() {} });
 
 const app = require('../../src/app');
-module.exports = { api: request(app), provider, env };
+function client(settings = {}) {
+  return request(app.createApp({ ...env, ...settings }));
+}
+module.exports = { api: request(app), provider, env, client };

@@ -1,10 +1,30 @@
 const express = require('express');
-const router = express.Router();
 const upload = require('../middlewares/upload.middleware');
 const { validateUploadRequest } = require('../middlewares/validate.middleware');
 const { analyzeResume } = require('../controllers/resume.controller');
+const { limit, capacity } = require('../middlewares/rateLimit.middleware');
+const AppError = require('../errors/AppError');
 
-// POST /api/resume/analyze
-router.post('/analyze', upload.single('resume'), validateUploadRequest, analyzeResume);
+function receiveResume(req, res, next) {
+  if (!req.is('multipart/form-data')) return next(new AppError('INVALID_REQUEST'));
+  upload.single('resume')(req, res, err => {
+    if (err && !err.code) return next(new AppError('INVALID_REQUEST'));
+    next(err);
+  });
+}
 
-module.exports = router;
+module.exports = function resumeRoutes(env) {
+  const router = express.Router();
+  router.post('/analyze',
+    limit(env.ANALYSIS_WINDOW_MS, env.ANALYSIS_MAX_REQUESTS),
+    capacity(env.ANALYSIS_MAX_CONCURRENT),
+    receiveResume,
+    validateUploadRequest,
+    (req, res, next) => {
+      if (res.destroyed) return;
+      const release = res.locals.startAnalysis();
+      analyzeResume(req, res, next).finally(release).catch(next);
+    }
+  );
+  return router;
+};
