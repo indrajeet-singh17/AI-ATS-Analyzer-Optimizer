@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { api, provider } = require('../helpers/testApp');
-const { docx } = require('../fixtures/resumeSamples');
+const { docx, makePdf } = require('../fixtures/resumeSamples');
 const handler = require('../../src/middlewares/errorHandler.middleware');
 const endpoint = '/api/resume/analyze';
 
@@ -19,7 +19,7 @@ test('unexpected exception fields are never copied to the browser', () => {
 });
 
 test('parser exception is replaced by a safe 422 message', async () => {
-  const { body } = await api.post(endpoint).attach('resume', Buffer.from('invalid'), 'bad.docx').expect(422);
+  const { body } = await api.post(endpoint).attach('resume', makePdf('Short'), 'blank.pdf').expect(422);
   assert.equal(body.error.code, 'PARSE_FAILED');
   assert.match(body.error.message, /^Unable to read this document/);
 });

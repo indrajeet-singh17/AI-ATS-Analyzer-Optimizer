@@ -24,6 +24,24 @@ ResumeOptimierAi/
 └── backend/      # Express backend service
 ```
 
+## Resume upload policy
+
+Use Node 22 for the backend (archive validation uses node:zlib CRC32). Upload one
+text-based PDF or DOCX of at most 5 MiB. Convert legacy DOC in a word processor before
+uploading. Renaming the extension does not convert the file.
+
+The [document configuration](backend/src/config/document.config.js) limits multipart
+requests to one file and one optional text field, two parts, 64-character field names
+and 20,000 bytes of field data. The existing 5,000-character job description limit
+still applies. PDF checks cover the header, final trailer and cross-reference location.
+
+DOCX inspection streams ZIP entries in memory, checks checksums and validates the
+content type, root relationship and main document XML. Initial limits are 512 entries,
+12 MiB per expanded entry, 32 MiB total expanded data, 250:1 expansion per entry and
+128 nested XML elements in inspected parts. No archive members are saved to disk.
+These conservative limits may reject unusually complex resumes. See the
+[API contract](docs/current-api-contract.md) for error codes.
+
 ## Backend configuration
 
 Use the repository root [.env.example](.env.example) as a guide. The backend validates

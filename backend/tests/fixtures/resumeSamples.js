@@ -4,8 +4,8 @@ const docx = fs.readFileSync(path.resolve(__dirname, '../../../sample_resume.doc
 const text = 'Reviewed reports and prepared monthly summaries for the operations team.';
 
 // One ASCII page with a real cross-reference table. No binary fixture on disk.
-function makePdf() {
-  const stream = 'BT /F1 11 Tf 40 740 Td (' + text + ') Tj ET\n';
+function makePdf(content = text) {
+  const stream = 'BT /F1 11 Tf 40 740 Td (' + content + ') Tj ET\n';
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

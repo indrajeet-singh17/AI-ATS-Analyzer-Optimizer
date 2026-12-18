@@ -1,3 +1,4 @@
+const validateDocument = require('../services/documentValidation.service');
 const AppError = require('../errors/AppError');
 const requestSchema = require('../schemas/request.schema');
 
@@ -9,4 +10,8 @@ function validateUploadRequest(req, res, next) {
   next();
 }
 
-module.exports = { validateUploadRequest };
+async function verifyResume(req) {
+  req.document = await validateDocument(req.file);
+}
+
+module.exports = { validateUploadRequest, verifyResume };

@@ -10,7 +10,7 @@ async function analyzeResume(req, res, next) {
     const jobDescription = req.body.jobDescription || '';
 
     // 1. Extract raw text from resume buffer (PDF or DOCX)
-    const resumeText = await parseResumeBuffer(file.buffer, file.originalname, file.mimetype);
+    const resumeText = await parseResumeBuffer(file.buffer, file.originalname, req.document.mimeType);
 
     // Only validated model output reaches the success envelope. Failures go to next(error).
     const { data: analysisResult, modelUsed } = await analyzeResumeText(resumeText, jobDescription);

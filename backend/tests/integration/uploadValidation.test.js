@@ -4,8 +4,8 @@ const { api, provider } = require('../helpers/testApp');
 
 for (const [name, status, code, file] of [
   ['missing resume', 400, 'INVALID_REQUEST'],
-  ['unsupported format', 400, 'UNSUPPORTED_FILE_TYPE', ['sample.txt', Buffer.from('plain')]],
-  ['KNOWN DEFECT: oversize currently returns 500', 500, 'LIMIT_FILE_SIZE',
+  ['unsupported format', 415, 'UNSUPPORTED_FILE_TYPE', ['sample.txt', Buffer.from('plain')]],
+  ['oversize returns 413', 413, 'FILE_TOO_LARGE',
     ['large.pdf', Buffer.alloc(5 * 1024 * 1024 + 1)]]
 ]) {
   test(name, async () => {

@@ -1,6 +1,6 @@
 const express = require('express');
 const upload = require('../middlewares/upload.middleware');
-const { validateUploadRequest } = require('../middlewares/validate.middleware');
+const { validateUploadRequest, verifyResume } = require('../middlewares/validate.middleware');
 const { analyzeResume } = require('../controllers/resume.controller');
 const { limit, capacity } = require('../middlewares/rateLimit.middleware');
 const AppError = require('../errors/AppError');
@@ -23,7 +23,12 @@ module.exports = function resumeRoutes(env) {
     (req, res, next) => {
       if (res.destroyed) return;
       const release = res.locals.startAnalysis();
-      analyzeResume(req, res, next).finally(release).catch(next);
+      verifyResume(req)
+        .then(() => {
+          if (!res.destroyed) return analyzeResume(req, res, next);
+        })
+        .finally(release)
+        .catch(next);
     }
   );
   return router;

@@ -5,21 +5,20 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
   const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  const allowedTypes = [
-    'application/pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/msword'
-  ];
-
   const handleFile = (selectedFile) => {
     if (!selectedFile) return;
 
     setError('');
-    const fileExt = selectedFile.name.split('.').pop().toLowerCase();
-    
-    // Type check
-    if (!['pdf', 'docx', 'doc'].includes(fileExt)) {
+    if (/\.doc$/i.test(selectedFile.name)) {
+      setError('Please convert your .doc file to PDF or DOCX before uploading.');
+      return;
+    }
+    if (!/\.(pdf|docx)$/i.test(selectedFile.name)) {
       setError('Unsupported file type. Please upload a PDF or DOCX file.');
+      return;
+    }
+    if (!selectedFile.size) {
+      setError('The selected file is empty. Please choose a valid resume.');
       return;
     }
 
@@ -48,7 +47,9 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    if (e.dataTransfer.files?.length > 1) {
+      setError('Please upload one resume at a time.');
+    } else if (e.dataTransfer.files?.[0]) {
       handleFile(e.dataTransfer.files[0]);
     }
   };
@@ -82,7 +83,7 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.docx,.doc"
+            accept=".pdf,.docx"
             className="hidden"
             onChange={(e) => handleFile(e.target.files?.[0])}
           />
