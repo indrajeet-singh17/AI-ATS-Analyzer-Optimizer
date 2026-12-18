@@ -23,3 +23,30 @@ ResumeOptimierAi/
 ├── frontend/     # Vite + React frontend app
 └── backend/      # Express backend service
 ```
+
+## Phase 1 regression tests
+
+From the repository root, use Node.js 22 and npm (verified locally with Node 22.21.0 and npm 10.9.4).
+For a clean checkout, install both sets of locked dependencies including development packages.
+
+```sh
+npm --prefix backend ci
+npm --prefix frontend ci
+```
+
+Run the suites and check the production bundle with:
+
+```sh
+npm --prefix backend test
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+No running application, API key or external AI service is needed. Supertest uses a temporary
+local listener. Backend test processes replace the environment and OpenRouter client before
+loading the app. Frontend tests run in jsdom with a mocked upload service and share the
+backend's synthetic response fixture. Keep the repository's sample_resume.docx in place.
+
+Tests labeled **KNOWN DEFECT** pass when they reproduce the baseline bug. Update each
+expectation when fixing the corresponding behavior. See the [API contract](docs/current-api-contract.md)
+and [known defects](docs/known-defects.md).

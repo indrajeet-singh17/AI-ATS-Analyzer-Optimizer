@@ -1,0 +1,56 @@
+# API contract at d413de5
+
+This describes observed behavior, including [known defects](known-defects.md).
+The application exposes two routes without authentication.
+
+## GET /health
+
+HTTP 200 JSON includes `status` ("ok"), `service` ("AI Resume Analyzer API") and
+`timestamp` (ISO date-time). This does not check provider availability.
+
+## POST /api/resume/analyze
+
+Send multipart/form-data. The browser uses the configured VITE_API_URL or a relative URL
+and waits up to 120 seconds.
+
+| Field | Behavior |
+| --- | --- |
+| resume | One file, 5 MiB limit. The filter accepts a pdf, docx or doc extension OR a recognized PDF or Word MIME type. |
+| jobDescription | Optional. Strings are trimmed and truncated to 5,000 UTF-16 code units. Other values become an empty string. |
+
+PDF extraction uses pdf-parse. Word files are passed to Mammoth, including legacy DOC
+files for which extraction is unreliable. Fewer than 50 cleaned characters results in 422.
+
+### Success
+
+HTTP 200 returns `{ success: true, data, meta }`. The [complete synthetic data example](../backend/tests/fixtures/validAnalysis.json)
+is shared by the API and frontend tests. The normalized provider result has the following shape.
+
+| Fields | Type |
+| --- | --- |
+| atsScore | Integer from 0 to 100 |
+| detectedRole, resumeSummary, experienceAnalysis, educationAnalysis, finalRecommendation | Strings |
+| strengths, weaknesses, matchedKeywords, missingKeywords, recommendedKeywords, skillsDetected, suggestedSkills, grammarSuggestions, formattingSuggestions, atsIssues | Arrays of strings |
+| sectionScores | Integer scores for skills, projects, experience, education, keywords, formatting |
+| sectionWiseFeedback | Strings for summary, experience, education, skills, projects. Synthetic fallback omits projects. |
+| improvedBulletPoints | Array of objects with original and improved strings |
+
+Metadata contains `modelUsed` (string), `processingTimeMs` (number) and `extractedLength`
+(cleaned text length). A synthetic result also returns HTTP 200 with modelUsed set to
+`openrouter/synthesized-fallback`. Success alone does not establish that AI was used.
+
+UploadPage merges meta into the data object, saves it to React state and passes it in
+router state. ResultsPage prefers router state and redirects to /upload when both are absent.
+
+### Errors
+
+The application error envelope is `{ success: false, error: { code, message } }`.
+UploadPage reads error.message. Current examples follow.
+
+| HTTP | Code | Condition |
+| --- | --- | --- |
+| 400 | INVALID_REQUEST | Missing file |
+| 400 | UNSUPPORTED_FILE_TYPE | File filter rejects both extension and MIME type |
+| 422 | PARSE_FAILED | Parser failure or insufficient cleaned text |
+| 500 | LIMIT_FILE_SIZE | Multer file-size limit exceeded |
+| 500 | INTERNAL_SERVER_ERROR | Default when no more specific status or code exists |

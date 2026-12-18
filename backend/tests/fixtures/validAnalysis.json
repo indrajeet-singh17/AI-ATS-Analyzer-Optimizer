@@ -1,0 +1,59 @@
+{
+  "atsScore": 81,
+  "detectedRole": "Test Analyst",
+  "resumeSummary": "Reviews test results.",
+  "strengths": [
+    "Clear reporting"
+  ],
+  "weaknesses": [
+    "Limited context"
+  ],
+  "matchedKeywords": [
+    "Reporting"
+  ],
+  "missingKeywords": [
+    "Forecasting"
+  ],
+  "recommendedKeywords": [
+    "Planning"
+  ],
+  "skillsDetected": [
+    "Reporting"
+  ],
+  "suggestedSkills": [
+    "Forecasting"
+  ],
+  "sectionScores": {
+    "skills": 85,
+    "projects": 77,
+    "experience": 83,
+    "education": 84,
+    "keywords": 73,
+    "formatting": 80
+  },
+  "experienceAnalysis": "Reports documented.",
+  "educationAnalysis": "Training listed.",
+  "grammarSuggestions": [
+    "Use past tense"
+  ],
+  "formattingSuggestions": [
+    "Align headings"
+  ],
+  "atsIssues": [
+    "Review columns"
+  ],
+  "sectionWiseFeedback": {
+    "summary": "Clarify scope",
+    "experience": "Describe reports",
+    "education": "Include dates",
+    "skills": "Group tools",
+    "projects": "Explain results"
+  },
+  "improvedBulletPoints": [
+    {
+      "original": "Reviewed reports.",
+      "improved": "Evaluated reports."
+    }
+  ],
+  "finalRecommendation": "Explain reporting scope."
+}

@@ -1,0 +1,5 @@
+{
+  "emptyObject": "{}",
+  "array": "[]",
+  "malformed": "not a JSON response"
+}
