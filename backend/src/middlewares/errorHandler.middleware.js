@@ -5,8 +5,6 @@ const logger = require('../utils/logger');
 function publicError(err) {
   if (err instanceof AnalysisError || err instanceof AppError) return err;
   switch (err.code) {
-    case 'PARSE_FAILED':
-      return { statusCode: 422, code: err.code, message: 'Unable to read this document. Please provide a text-based PDF or DOCX file.' };
     case 'LIMIT_FILE_SIZE':
       return new AppError('FILE_TOO_LARGE');
     default:

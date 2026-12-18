@@ -1,4 +1,4 @@
-const { parseResumeBuffer } = require('../services/parser.service');
+const { parseDocument } = require('../services/parser.service');
 const { analyzeResumeText } = require('../services/ai.service');
 const logger = require('../utils/logger');
 
@@ -10,7 +10,8 @@ async function analyzeResume(req, res, next) {
     const jobDescription = req.body.jobDescription || '';
 
     // 1. Extract raw text from resume buffer (PDF or DOCX)
-    const resumeText = await parseResumeBuffer(file.buffer, file.originalname, req.document.mimeType);
+    const { text: resumeText, metadata, warnings } = await parseDocument(file.buffer, req.document.format);
+    if (res.destroyed) return;
 
     // Only validated model output reaches the success envelope. Failures go to next(error).
     const { data: analysisResult, modelUsed } = await analyzeResumeText(resumeText, jobDescription);
@@ -26,7 +27,10 @@ async function analyzeResume(req, res, next) {
       meta: {
         modelUsed: modelUsed,
         processingTimeMs: processingTimeMs,
-        extractedLength: resumeText.length
+        extractedLength: resumeText.length,
+        format: req.document.format,
+        pageCount: metadata.pageCount,
+        extractionWarnings: warnings
       }
     });
 

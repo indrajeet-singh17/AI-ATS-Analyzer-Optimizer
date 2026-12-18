@@ -1,4 +1,7 @@
 const logger = {
+  extraction({ format, metadata, warnings }) {
+    logger.info('Document extracted', { format, ...metadata, warnings });
+  },
   requestFailure(requestId, statusCode, code) {
     const level = statusCode >= 500 ? 'error' : 'warn';
     logger[level]('Request failed', { requestId, statusCode, code });

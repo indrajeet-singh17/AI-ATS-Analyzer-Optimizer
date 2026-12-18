@@ -4,7 +4,7 @@ const docx = fs.readFileSync(path.resolve(__dirname, '../../../sample_resume.doc
 const text = 'Reviewed reports and prepared monthly summaries for the operations team.';
 
 // One ASCII page with a real cross-reference table. No binary fixture on disk.
-function makePdf(content = text) {
+function makePdf(content = text, padding = 220) {
   const stream = 'BT /F1 11 Tf 40 740 Td (' + content + ') Tj ET\n';
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
@@ -20,7 +20,7 @@ function makePdf(content = text) {
     pdf += (i + 1) + ' 0 obj\n' + body + '\nendobj\n';
   });
   // Separate the objects and xref for compatibility with the bundled PDF.js reader.
-  pdf += '% synthetic fixture padding\n'.repeat(220);
+  pdf += '% synthetic fixture padding\n'.repeat(padding);
   return Buffer.from(pdf + table + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + pdf.length + '\n%%EOF\n');
 }
 

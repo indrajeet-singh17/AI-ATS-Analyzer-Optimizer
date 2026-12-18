@@ -13,6 +13,6 @@ test('repository DOCX yields readable text', async () => {
   assert.ok(result.length >= 50 && /[a-z]{4}/i.test(result));
 });
 
-test('KNOWN DEFECT: cleaner drops non-ASCII characters', () => {
-  assert.equal(cleanExtractedText('José • 東京 — ₹40'), 'Jos    40');
+test('cleaner retains Unicode names, punctuation and currency', () => {
+  assert.equal(cleanExtractedText('José • 東京 — ₹40'), 'José • 東京 — ₹40');
 });

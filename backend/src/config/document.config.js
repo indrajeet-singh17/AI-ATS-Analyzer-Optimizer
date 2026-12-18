@@ -1,6 +1,10 @@
 const MiB = 1024 * 1024;
 
 module.exports = {
+  extraction: {
+    minChars: 50, maxChars: 60000, maxPages: 30, maxParagraphs: 3000,
+    timeoutMs: 15000, heapMiB: 128
+  },
   mime: {
     pdf: 'application/pdf',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'

@@ -14,7 +14,7 @@ A high-performance, stateless web application that analyzes PDF/DOCX resumes aga
 ## 🛠️ Tech Stack
 
 - **Frontend**: React, Vite, Tailwind CSS, Lucide Icons, Axios, React Router DOM
-- **Backend**: Node.js, Express, Multer (Memory Storage), `pdf-parse`, `mammoth`, OpenAI SDK
+- **Backend**: Node.js, Express, Multer (Memory Storage), `pdfjs-dist`, `mammoth`, OpenAI SDK
 
 ## 📦 Structure
 
@@ -26,7 +26,7 @@ ResumeOptimierAi/
 
 ## Resume upload policy
 
-Use Node 22 for the backend (archive validation uses node:zlib CRC32). Upload one
+Use Node 22.13 or newer for PDF.js and archive validation. Upload one
 text-based PDF or DOCX of at most 5 MiB. Convert legacy DOC in a word processor before
 uploading. Renaming the extension does not convert the file.
 
@@ -41,6 +41,22 @@ content type, root relationship and main document XML. Initial limits are 512 en
 128 nested XML elements in inspected parts. No archive members are saved to disk.
 These conservative limits may reject unusually complex resumes. See the
 [API contract](docs/current-api-contract.md) for error codes.
+
+## Document extraction
+
+After upload verification, the backend starts one short-lived Node child process per
+document. Deployment must permit child processes and include PDF.js's bundled fonts,
+character maps and optional platform dependencies. The parser has a 15-second deadline
+including startup and a 128 MiB V8 old-generation limit. Native allocations and buffers
+are outside this heap limit. Allow for simultaneous parsers when sizing the server.
+
+PDF.js reads up to 30 pages. Mammoth extracts DOCX text without external file access.
+Both formats have a 60,000 UTF-16 code unit limit before and after normalization and a
+3,000 nonempty line limit. Excess documents are rejected without sending truncated text
+to AI. See backend/src/config/document.config.js for thresholds. The 50-character
+minimum is retained. NFC normalization preserves Unicode and collapses excess whitespace.
+The internal paragraphs array contains nonempty text lines, with blank lines retained
+in the full normalized text for paragraph and page separation.
 
 ## Backend configuration
 
@@ -68,7 +84,7 @@ Otherwise forwarded addresses may be spoofed or many users may share a single qu
 
 ## Regression tests
 
-From the repository root, use Node.js 22 and npm (verified locally with Node 22.21.0 and npm 10.9.4).
+From the repository root, use Node.js 22.13+ and npm (verified locally with Node 22.21.0 and npm 10.9.4).
 For a clean checkout, install both sets of locked dependencies including development packages.
 
 ```sh

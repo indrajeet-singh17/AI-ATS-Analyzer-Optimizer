@@ -14,7 +14,7 @@ const env = parseEnvironment({ NODE_ENV: 'test', OPENROUTER_API_KEY: 'fixture-on
 const provider = mock.fn(async () => { throw new Error('Unexpected test provider request'); });
 substitute('../../src/config/env', env);
 substitute('../../src/services/openrouter.client', { callOpenRouterModel: provider });
-substitute('../../src/utils/logger', { info() {}, warn() {}, error() {}, requestFailure() {} });
+substitute('../../src/utils/logger', { info() {}, warn() {}, error() {}, requestFailure() {}, extraction() {} });
 
 const app = require('../../src/app');
 function client(settings = {}) {

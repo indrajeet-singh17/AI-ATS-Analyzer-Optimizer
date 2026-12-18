@@ -1,4 +1,4 @@
-# API contract after Phase 4
+# API contract after Phase 5
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -24,7 +24,7 @@ and waits up to 120 seconds.
 
 Unknown text fields, repeated descriptions and non-multipart requests are rejected.
 
-Only verified PDFs and DOCX packages reach pdf-parse and Mammoth respectively.
+Only verified PDFs and DOCX packages reach PDF.js and Mammoth respectively.
 Fewer than 50 cleaned characters results in 422. Legacy DOC requires conversion.
 
 ### Success
@@ -42,7 +42,10 @@ is shared by the API and frontend tests. The normalized provider result has the 
 | improvedBulletPoints | Array of objects with original and improved strings |
 
 Metadata contains `modelUsed` (string), `processingTimeMs` (number) and `extractedLength`
-(cleaned text length).
+(normalized UTF-16 length). Extraction adds `format` (pdf or docx), `pageCount` (PDF
+page count or null for DOCX) and `extractionWarnings` (an array of safe codes).
+Possible warnings are PAGES_WITHOUT_TEXT, DOCX_EXTRACTION_WARNING and
+REPLACEMENT_CHARACTERS. Raw text and paragraph arrays stay out of metadata.
 
 A success requires an integer overall score and all six integer section scores in 0–100.
 Matched and missing keywords must be arrays of nonblank strings. Empty arrays are valid.
@@ -66,8 +69,11 @@ UploadPage reads error.message. Current examples follow.
 | 415 | UNSUPPORTED_FILE_TYPE | Unsupported extension, including DOC |
 | 415 | FILE_TYPE_MISMATCH | Conflicting document metadata or signature |
 | 422 | INVALID_DOCUMENT | Unrecognized content, invalid structure or damaged archive |
-| 422 | DOCUMENT_LIMIT_EXCEEDED | DOCX inspection limit exceeded |
-| 422 | PARSE_FAILED | Parser failure or insufficient cleaned text |
+| 422 | DOCUMENT_LIMIT_EXCEEDED | Archive or extraction limit exceeded |
+| 422 | PARSE_FAILED | Parser failure |
+| 422 | INSUFFICIENT_TEXT | Too little readable text, including blank documents |
+| 422 | SCANNED_DOCUMENT_UNSUPPORTED | Every PDF page appears image-only |
+| 504 | PARSE_TIMEOUT | Extraction process exceeded its deadline |
 | 429 | RATE_LIMIT_EXCEEDED | General or analysis quota exceeded. Check Retry-After in seconds. |
 | 500 | INTERNAL_SERVER_ERROR | Default when no more specific status or code exists |
 | 502 | AI_RESPONSE_INVALID | Last model returned invalid or empty analysis |

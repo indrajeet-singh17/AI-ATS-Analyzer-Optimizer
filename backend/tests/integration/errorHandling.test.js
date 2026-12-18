@@ -18,10 +18,10 @@ test('unexpected exception fields are never copied to the browser', () => {
   handler(err, { id: 'fixture' }, res);
 });
 
-test('parser exception is replaced by a safe 422 message', async () => {
+test('short text receives a safe 422 without assuming a scan', async () => {
   const { body } = await api.post(endpoint).attach('resume', makePdf('Short'), 'blank.pdf').expect(422);
-  assert.equal(body.error.code, 'PARSE_FAILED');
-  assert.match(body.error.message, /^Unable to read this document/);
+  assert.equal(body.error.code, 'INSUFFICIENT_TEXT');
+  assert.match(body.error.message, /enough readable text/);
 });
 
 test('invalid fields and malformed requests never reach analysis', async () => {

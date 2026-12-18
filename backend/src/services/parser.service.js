@@ -1,74 +1,47 @@
-const pdfParse = require('pdf-parse');
-const mammoth = require('mammoth');
+const { fork } = require('node:child_process');
+const AppError = require('../errors/AppError');
+const { extraction } = require('../config/document.config');
+const schema = require('../schemas/parsedDocument.schema');
+const { cleanExtractedText } = require('../utils/textNormalization');
 const logger = require('../utils/logger');
 
-/**
- * Cleans raw extracted text from PDF/DOCX files
- * @param {string} text 
- * @returns {string} Cleaned text
- */
-function cleanExtractedText(text) {
-  if (!text) return '';
-  return text
-    .replace(/[\r\n]+/g, '\n') // Normalize multiple line breaks
-    .replace(/[ \t]+/g, ' ')   // Normalize spaces/tabs
-    .replace(/[^\x20-\x7E\n]/g, '') // Remove non-printable ASCII/control characters
-    .trim();
-}
-
-/**
- * Parses resume buffer and extracts text
- * @param {Buffer} buffer 
- * @param {string} originalName 
- * @param {string} mimeType 
- * @returns {Promise<string>} Cleaned extracted resume text
- */
-async function parseResumeBuffer(buffer, originalName, mimeType) {
-  const ext = originalName.split('.').pop().toLowerCase();
-  let rawText = '';
-
-  logger.info(`Parsing document: ${originalName} (${ext}, ${mimeType}, ${buffer.length} bytes)`);
-
+async function parseDocument(buffer, format, options = {}) {
+  if (!['pdf', 'docx'].includes(format)) throw new AppError('UNSUPPORTED_FILE_TYPE');
+  const limits = { ...extraction, ...options };
+  const worker = fork(require.resolve('../parsers/extraction.worker'), [], {
+    execArgv: ['--max-old-space-size=' + limits.heapMiB],
+    serialization: 'advanced',
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+    env: { SystemRoot: process.env.SystemRoot || '' }
+  });
+  const closed = new Promise(resolve => worker.once('close', resolve));
+  let timer;
   try {
-    if (ext === 'pdf' || mimeType === 'application/pdf') {
-      const parsedPdf = await pdfParse(buffer);
-      rawText = parsedPdf.text || '';
-    } else if (['docx', 'doc'].includes(ext) || mimeType.includes('word')) {
-      const result = await mammoth.extractRawText({ buffer });
-      rawText = result.value || '';
-    } else {
-      const error = new Error('Unsupported file extension');
-      error.code = 'UNSUPPORTED_FILE_TYPE';
-      error.statusCode = 400;
-      throw error;
-    }
-  } catch (err) {
-    if (err.code === 'UNSUPPORTED_FILE_TYPE') throw err;
-
-    logger.error(`Document parsing failed for ${originalName}: ${err.message}`);
-    const error = new Error(`Failed to parse resume document: ${err.message}`);
-    error.code = 'PARSE_FAILED';
-    error.statusCode = 422;
-    throw error;
+    const result = await new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new AppError('PARSE_TIMEOUT')), limits.timeoutMs);
+      worker.once('message', resolve);
+      const failed = () => reject(new AppError('PARSE_FAILED'));
+      worker.on('error', failed);
+      worker.once('exit', failed);
+      worker.send({ bytes: buffer, format, limits });
+    });
+    if (result.error) throw new AppError(result.error);
+    const parsed = schema.safeParse(result.document);
+    if (!parsed.success) throw new AppError('PARSE_FAILED');
+    logger.extraction(parsed.data);
+    return parsed.data;
+  } finally {
+    clearTimeout(timer);
+    // Keep the analysis slot reserved until the parser has actually stopped.
+    if (worker.pid && worker.exitCode === null) worker.kill('SIGKILL');
+    await closed;
   }
-
-  const cleanedText = cleanExtractedText(rawText);
-
-  // Minimum text length validation (detect image-only / scanned PDFs)
-  if (!cleanedText || cleanedText.length < 50) {
-    const error = new Error(
-      "This looks like a scanned or image-based resume, which isn't supported yet. Please provide a text-based PDF or DOCX file."
-    );
-    error.code = 'PARSE_FAILED';
-    error.statusCode = 422;
-    throw error;
-  }
-
-  logger.info(`Extracted ${cleanedText.length} characters of clean text from ${originalName}`);
-  return cleanedText;
 }
 
-module.exports = {
-  parseResumeBuffer,
-  cleanExtractedText
-};
+// Retain the string interface for existing callers with verified documents.
+async function parseResumeBuffer(buffer, originalName) {
+  const format = originalName.split('.').pop().toLowerCase();
+  return (await parseDocument(buffer, format)).text;
+}
+
+module.exports = { parseDocument, parseResumeBuffer, cleanExtractedText };
