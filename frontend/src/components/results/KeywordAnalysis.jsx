@@ -1,7 +1,10 @@
 import React from 'react';
 import { CheckCircle2, AlertTriangle, PlusCircle, KeyRound } from 'lucide-react';
 
-export default function KeywordAnalysis({ matched = [], missing = [], recommended = [] }) {
+export default function KeywordAnalysis({ matched, missing, recommended }) {
+  if (!Array.isArray(matched) || !Array.isArray(missing)) {
+    return <p className="glass-card p-6 text-gray-400">Keyword analysis unavailable</p>;
+  }
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 space-y-6">
       <div className="flex items-center justify-between">
@@ -56,13 +59,13 @@ export default function KeywordAnalysis({ matched = [], missing = [], recommende
                 </span>
               ))
             ) : (
-              <p className="text-xs text-emerald-400 font-medium">Great job! No major missing keywords detected.</p>
+              <p className="text-xs text-gray-400">No missing keywords reported.</p>
             )}
           </div>
         </div>
 
         {/* Recommended Keywords */}
-        {recommended.length > 0 && (
+        {Array.isArray(recommended) && recommended.length > 0 && (
           <div className="space-y-3">
             <h4 className="text-xs font-semibold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
               <PlusCircle className="w-4 h-4" />

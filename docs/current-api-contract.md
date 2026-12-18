@@ -1,4 +1,4 @@
-# API contract at d413de5
+# API contract after Phase 2
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -32,12 +32,16 @@ is shared by the API and frontend tests. The normalized provider result has the 
 | detectedRole, resumeSummary, experienceAnalysis, educationAnalysis, finalRecommendation | Strings |
 | strengths, weaknesses, matchedKeywords, missingKeywords, recommendedKeywords, skillsDetected, suggestedSkills, grammarSuggestions, formattingSuggestions, atsIssues | Arrays of strings |
 | sectionScores | Integer scores for skills, projects, experience, education, keywords, formatting |
-| sectionWiseFeedback | Strings for summary, experience, education, skills, projects. Synthetic fallback omits projects. |
+| sectionWiseFeedback | Strings for summary, experience, education, skills, projects. |
 | improvedBulletPoints | Array of objects with original and improved strings |
 
 Metadata contains `modelUsed` (string), `processingTimeMs` (number) and `extractedLength`
-(cleaned text length). A synthetic result also returns HTTP 200 with modelUsed set to
-`openrouter/synthesized-fallback`. Success alone does not establish that AI was used.
+(cleaned text length).
+
+A success requires an integer overall score and all six integer section scores in 0–100.
+Matched and missing keywords must be arrays of nonblank strings. Empty arrays are valid.
+Invalid responses advance to the next configured model. If none succeeds, the final
+attempt determines the error. No local scores or recommendations are substituted.
 
 UploadPage merges meta into the data object, saves it to React state and passes it in
 router state. ResultsPage prefers router state and redirects to /upload when both are absent.
@@ -54,3 +58,6 @@ UploadPage reads error.message. Current examples follow.
 | 422 | PARSE_FAILED | Parser failure or insufficient cleaned text |
 | 500 | LIMIT_FILE_SIZE | Multer file-size limit exceeded |
 | 500 | INTERNAL_SERVER_ERROR | Default when no more specific status or code exists |
+| 502 | AI_RESPONSE_INVALID | Last model returned invalid or empty analysis |
+| 503 | AI_SERVICE_UNAVAILABLE | Missing usable key or final provider failure |
+| 504 | ANALYSIS_TIMEOUT | Final attempt failed with an identifiable timeout |

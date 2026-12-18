@@ -38,7 +38,7 @@ export default function ResultsPage({ analysisResult }) {
         </button>
 
         <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full font-mono">
-          Analysis Complete
+          {Number.isInteger(data.atsScore) ? 'Analysis Complete' : 'Analysis incomplete'}
         </span>
       </div>
 

@@ -44,11 +44,10 @@ export default function UploadPage({ setAnalysisResult }) {
         setApiError(msg);
       }
     } catch (err) {
-      console.error('API Error during resume analysis:', err);
       let errorMsg = 'An unexpected error occurred. Please check your network connection and try again.';
       
       if (err.response && err.response.data && err.response.data.error) {
-        errorMsg = err.response.data.error.message;
+        errorMsg = err.response.data.error.message || 'Analysis unavailable. Please try again.';
       } else if (err.message) {
         errorMsg = err.message;
       }

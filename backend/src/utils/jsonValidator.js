@@ -1,10 +1,11 @@
 /**
  * Cleans markdown fences, parses JSON, and normalizes output schema.
  */
-function clampScore(val, defaultVal = 70) {
-  const num = parseInt(val, 10);
-  if (isNaN(num)) return defaultVal;
-  return Math.min(100, Math.max(0, num));
+function requireScore(value) {
+  if (!Number.isInteger(value) || value < 0 || value > 100) {
+    throw new Error('Expected an integer score between 0 and 100');
+  }
+  return value;
 }
 
 function ensureArray(val) {
@@ -38,14 +39,19 @@ function parseAndValidateAIResponse(rawText) {
     }
   }
 
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Parsed response is not an object');
   }
 
-  // Normalize structure to strictly match API contract
+  // Missing keyword evidence must not be normalized to a finding of zero gaps.
+  for (const field of ['matchedKeywords', 'missingKeywords']) {
+    if (!Array.isArray(parsed[field]) || !parsed[field].every(item => typeof item === 'string' && item.trim())) {
+      throw new Error('Invalid keyword list: ' + field);
+    }
+  }
   const normalized = {
-    atsScore: clampScore(parsed.atsScore, 75),
-    detectedRole: String(parsed.detectedRole || 'General Professional').trim(),
+    atsScore: requireScore(parsed.atsScore),
+    detectedRole: String(parsed.detectedRole || '').trim(),
     resumeSummary: String(parsed.resumeSummary || '').trim(),
     strengths: ensureArray(parsed.strengths),
     weaknesses: ensureArray(parsed.weaknesses),
@@ -55,12 +61,12 @@ function parseAndValidateAIResponse(rawText) {
     skillsDetected: ensureArray(parsed.skillsDetected),
     suggestedSkills: ensureArray(parsed.suggestedSkills),
     sectionScores: {
-      skills: clampScore(parsed.sectionScores?.skills, 70),
-      projects: clampScore(parsed.sectionScores?.projects, 70),
-      experience: clampScore(parsed.sectionScores?.experience, 70),
-      education: clampScore(parsed.sectionScores?.education, 80),
-      keywords: clampScore(parsed.sectionScores?.keywords, 65),
-      formatting: clampScore(parsed.sectionScores?.formatting, 80)
+      skills: requireScore(parsed.sectionScores?.skills),
+      projects: requireScore(parsed.sectionScores?.projects),
+      experience: requireScore(parsed.sectionScores?.experience),
+      education: requireScore(parsed.sectionScores?.education),
+      keywords: requireScore(parsed.sectionScores?.keywords),
+      formatting: requireScore(parsed.sectionScores?.formatting)
     },
     experienceAnalysis: String(parsed.experienceAnalysis || '').trim(),
     educationAnalysis: String(parsed.educationAnalysis || '').trim(),

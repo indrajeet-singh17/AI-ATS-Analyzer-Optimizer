@@ -38,7 +38,8 @@ test('keyword categories, original and improved bullets and recommendation rende
   }
 })
 
-test('KNOWN DEFECT: missing section score displays 70%', () => {
+test('missing section score displays unavailable', () => {
   show({ ...response.data, sectionScores: { ...response.data.sectionScores, skills: undefined } })
-  expect(screen.getByText('70%')).toBeVisible()
+  expect(screen.getByText('Unavailable')).toBeVisible()
+  expect(screen.queryByText('70%')).not.toBeInTheDocument()
 })

@@ -1,4 +1,4 @@
-# Baseline defects at d413de5
+# Known defects after Phase 2
 
 Tests marked **KNOWN DEFECT** deliberately assert observed bugs. A green test reproduces
 the problem. Replace these expectations with the intended behavior when the fix lands.
@@ -6,12 +6,15 @@ There are no skipped defect tests.
 
 | Test file | Current observation | Future regression target |
 | --- | --- | --- |
-| backend/tests/unit/aiService.test.js | Missing key produces a length-based score and identical data for nursing and accounting | No invented score or job match |
-| backend/tests/unit/aiService.test.js | Exhausted model chain returns made-up achievements | Provider failure cannot invent achievements |
-| backend/tests/unit/jsonValidator.test.js | Both {} and [] receive 75 and default section scores | Reject incomplete responses |
 | backend/tests/unit/parser.test.js | Accents, punctuation, currency and non-Latin text disappear | Preserve meaningful Unicode |
 | backend/tests/integration/uploadValidation.test.js | Oversize returns 500 | Respond with a controlled 413 |
-| frontend/src/test/ResultsPage.test.jsx | Missing skills score displays 70% | Show unavailable data explicitly |
+
+## Phase 2 regression coverage
+
+The AI service and HTTP tests now require errors instead of synthetic results after
+missing credentials or model exhaustion. Validator tests reject absent or invalid
+scores and missing keyword lists. Dashboard tests distinguish unavailable data from
+zero scores and empty findings. The upload flow tests cover retry after 502, 503 and 504.
 
 ## Additional limitations
 

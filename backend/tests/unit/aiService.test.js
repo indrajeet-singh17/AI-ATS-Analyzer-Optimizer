@@ -15,23 +15,29 @@ test('first valid response ends the chain without a JD', async () => {
   assert.match(provider.mock.calls[0].arguments[2], /Not provided/);
 });
 
-test('KNOWN DEFECT: missing key synthesizes the same analysis for unrelated jobs', async (t) => {
+test('missing key rejects both job descriptions without provider calls', async (t) => {
   const previous = env.OPENROUTER_API_KEY;
   t.after(() => { env.OPENROUTER_API_KEY = previous; });
   env.OPENROUTER_API_KEY = '';
   provider.mock.resetCalls();
-  const first = await analyzeResumeText(text, nursing);
-  assert.deepEqual(first, await analyzeResumeText(text, accounting));
-  assert.equal(first.data.atsScore, 70 + text.length % 20);
-  assert.equal(first.modelUsed, 'openrouter/synthesized-fallback');
+  for (const jd of [nursing, accounting]) {
+    await assert.rejects(analyzeResumeText(text, jd), { code: 'AI_SERVICE_UNAVAILABLE', statusCode: 503 });
+  }
   assert.equal(provider.mock.callCount(), 0);
 });
 
-test('KNOWN DEFECT: exhausting all models returns synthetic achievements', async () => {
+test('exhausting all models rejects the analysis', async () => {
   provider.mock.resetCalls();
   provider.mock.mockImplementation(async () => { throw new Error('mock outage'); });
-  const result = await analyzeResumeText(text, nursing);
+  await assert.rejects(analyzeResumeText(text, nursing), { code: 'AI_SERVICE_UNAVAILABLE' });
   assert.deepEqual(provider.mock.calls.map(call => call.arguments[0]), MODEL_PRIORITY_LIST);
-  assert.equal(result.modelUsed, 'openrouter/synthesized-fallback');
-  assert.match(result.data.improvedBulletPoints[0].improved, /40\+ critical bugs/);
+});
+
+test('invalid first result advances to the next valid model', async () => {
+  provider.mock.resetCalls();
+  provider.mock.mockImplementation(async () => JSON.stringify(valid));
+  provider.mock.mockImplementationOnce(async () => '{}');
+  const result = await analyzeResumeText(text, nursing);
+  assert.equal(provider.mock.callCount(), 2);
+  assert.deepEqual(result, { modelUsed: MODEL_PRIORITY_LIST[1], data: valid });
 });

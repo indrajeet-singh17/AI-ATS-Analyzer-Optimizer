@@ -1,11 +1,12 @@
 import React from 'react';
 import { Target, Award, Briefcase, FileText } from 'lucide-react';
 
-export default function ScoreOverview({ score = 0, role = '', summary = '' }) {
+export default function ScoreOverview({ score, role = '', summary = '' }) {
+  const available = Number.isInteger(score) && score >= 0 && score <= 100;
   // SVG gauge calculations
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (score / 100) * circumference;
+  const strokeDashoffset = available ? circumference - (score / 100) * circumference : circumference;
 
   const getScoreBadge = (s) => {
     if (s >= 80) return { label: 'Excellent ATS Match', bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' };
@@ -14,7 +15,7 @@ export default function ScoreOverview({ score = 0, role = '', summary = '' }) {
     return { label: 'Low Compatibility', bg: 'bg-rose-500/10 border-rose-500/30 text-rose-400' };
   };
 
-  const scoreBadge = getScoreBadge(score);
+  const scoreBadge = available ? getScoreBadge(score) : { label: 'ATS score unavailable', bg: 'text-gray-400 border-white/10' };
 
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 relative overflow-hidden">
@@ -56,7 +57,7 @@ export default function ScoreOverview({ score = 0, role = '', summary = '' }) {
 
             {/* Inner Score Label */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-4xl font-extrabold text-white tracking-tight">{score}</span>
+              <span className="text-4xl font-extrabold text-white tracking-tight">{available ? score : '—'}</span>
               <span className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">/ 100</span>
             </div>
           </div>
@@ -76,7 +77,7 @@ export default function ScoreOverview({ score = 0, role = '', summary = '' }) {
               <span>Target Role Analysis</span>
             </div>
             <h2 className="text-2xl font-bold text-white flex items-center gap-3">
-              <span>{role || 'General Industry Role'}</span>
+              <span>{role || 'Role unavailable'}</span>
             </h2>
           </div>
 

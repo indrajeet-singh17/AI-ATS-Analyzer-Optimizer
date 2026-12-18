@@ -12,7 +12,7 @@ async function analyzeResume(req, res, next) {
     // 1. Extract raw text from resume buffer (PDF or DOCX)
     const resumeText = await parseResumeBuffer(file.buffer, file.originalname, file.mimetype);
 
-    // 2. Perform AI Analysis via OpenRouter multi-model fallback chain
+    // Only validated model output reaches the success envelope. Failures go to next(error).
     const { data: analysisResult, modelUsed } = await analyzeResumeText(resumeText, jobDescription);
 
     const processingTimeMs = Date.now() - startTime;

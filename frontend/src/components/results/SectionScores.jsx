@@ -20,7 +20,8 @@ export default function SectionScores({ scores = {} }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {categoryConfig.map((item) => {
-          const val = scores[item.key] ?? 70;
+          const val = scores?.[item.key];
+          const available = Number.isInteger(val) && val >= 0 && val <= 100;
           const Icon = item.icon;
 
           return (
@@ -31,17 +32,17 @@ export default function SectionScores({ scores = {} }) {
                   {item.label}
                 </span>
                 <span className="font-mono font-bold text-white bg-white/5 px-2 py-0.5 rounded border border-white/10 text-xs">
-                  {val}%
+                  {available ? val + '%' : 'Unavailable'}
                 </span>
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full h-3 rounded-full bg-white/5 overflow-hidden p-0.5 border border-white/5">
+              {available && <div className="w-full h-3 rounded-full bg-white/5 overflow-hidden p-0.5 border border-white/5">
                 <div
                   className={`h-full rounded-full bg-gradient-to-r ${item.color} transition-all duration-1000 ease-out`}
                   style={{ width: `${val}%` }}
                 />
-              </div>
+              </div>}
             </div>
           );
         })}

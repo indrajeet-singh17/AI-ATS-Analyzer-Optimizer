@@ -11,7 +11,7 @@ export default function FinalRecommendation({ recommendation = '', meta = {}, on
           <h3>Final ATS Recruiter Recommendation</h3>
         </div>
         <p className="text-sm sm:text-base text-gray-200 leading-relaxed font-medium">
-          {recommendation || "Your resume has been analyzed. Review the keyword gaps and improved bullet points above to maximize your interview callback rate."}
+          {recommendation?.trim() || 'Recommendation unavailable'}
         </p>
       </div>
 
