@@ -2,10 +2,19 @@
  * Cleans markdown fences, parses JSON, and normalizes output schema.
  */
 function requireScore(value) {
+  if (value === null) return null;
   if (!Number.isInteger(value) || value < 0 || value > 100) {
     throw new Error('Expected an integer score between 0 and 100');
   }
   return value;
+}
+
+function validateCalculatedScores(scores) {
+  return {
+    atsScore: requireScore(scores?.atsScore),
+    sectionScores: Object.fromEntries(['skills', 'projects', 'experience', 'education', 'keywords', 'formatting']
+      .map(key => [key, requireScore(scores?.sectionScores?.[key])]))
+  };
 }
 
 function ensureArray(val) {
@@ -14,7 +23,7 @@ function ensureArray(val) {
   return [];
 }
 
-function parseAndValidateAIResponse(rawText) {
+function parseAndValidateAIResponse(rawText, calculatedScores) {
   if (!rawText || typeof rawText !== 'string') {
     throw new Error('Empty response from AI model');
   }
@@ -49,8 +58,14 @@ function parseAndValidateAIResponse(rawText) {
       throw new Error('Invalid keyword list: ' + field);
     }
   }
+  for (const field of ['resumeSummary', 'finalRecommendation']) {
+    if (typeof parsed[field] !== 'string' || !parsed[field].trim()) {
+      throw new Error('Missing coaching field: ' + field);
+    }
+  }
+  const scores = validateCalculatedScores(calculatedScores);
   const normalized = {
-    atsScore: requireScore(parsed.atsScore),
+    atsScore: scores.atsScore,
     detectedRole: String(parsed.detectedRole || '').trim(),
     resumeSummary: String(parsed.resumeSummary || '').trim(),
     strengths: ensureArray(parsed.strengths),
@@ -60,14 +75,7 @@ function parseAndValidateAIResponse(rawText) {
     recommendedKeywords: ensureArray(parsed.recommendedKeywords),
     skillsDetected: ensureArray(parsed.skillsDetected),
     suggestedSkills: ensureArray(parsed.suggestedSkills),
-    sectionScores: {
-      skills: requireScore(parsed.sectionScores?.skills),
-      projects: requireScore(parsed.sectionScores?.projects),
-      experience: requireScore(parsed.sectionScores?.experience),
-      education: requireScore(parsed.sectionScores?.education),
-      keywords: requireScore(parsed.sectionScores?.keywords),
-      formatting: requireScore(parsed.sectionScores?.formatting)
-    },
+    sectionScores: scores.sectionScores,
     experienceAnalysis: String(parsed.experienceAnalysis || '').trim(),
     educationAnalysis: String(parsed.educationAnalysis || '').trim(),
     grammarSuggestions: ensureArray(parsed.grammarSuggestions),
@@ -93,5 +101,6 @@ function parseAndValidateAIResponse(rawText) {
 }
 
 module.exports = {
-  parseAndValidateAIResponse
+  parseAndValidateAIResponse,
+  validateCalculatedScores
 };

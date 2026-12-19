@@ -15,7 +15,7 @@ function show(data) {
 
 test('unavailable data does not become a score, praise or personalized advice', () => {
   show({ ...response.data, atsScore: null, sectionScores: null, missingKeywords: null, finalRecommendation: '' })
-  for (const label of ['ATS score unavailable', 'Keyword analysis unavailable', 'Recommendation unavailable']) {
+  for (const label of ['Resume quality score unavailable', 'Keyword analysis unavailable', 'Recommendation unavailable']) {
     expect(screen.getByText(label)).toBeVisible()
   }
   expect(screen.queryByText(/Great job|Low Compatibility|Analysis Complete|^0$/)).not.toBeInTheDocument()

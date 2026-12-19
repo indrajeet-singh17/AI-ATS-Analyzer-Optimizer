@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const { client, provider } = require('../helpers/testApp');
 const { word, lines, pdf, first } = require('../fixtures/documents/multilingualFixtures');
 const valid = require('../fixtures/validAnalysis.json');
@@ -38,7 +39,7 @@ test('multilingual DOCX reaches mocked provider without raw text in metadata', a
     .attach('resume', await word(), 'cv.docx').expect(200);
   const prompt = provider.mock.calls[0].arguments[2];
   for (const value of [...lines, 'Analyst – Zürich']) assert.ok(prompt.includes(value));
-  assert.deepEqual(body.data, { ...valid, matchedKeywords: [], missingKeywords: [], recommendedKeywords: [] });
+  assertScoredAnalysis(body, { ...valid, matchedKeywords: [], missingKeywords: [], recommendedKeywords: [] });
   assert.equal(body.meta.jobMatching.status, 'insufficient');
   assert.equal(body.meta.pageCount, null);
   assert.equal(body.meta.format, 'docx');

@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const { docx, makePdf, renamed, generic } = require('../fixtures/documents/documentFixtures');
 const { client, provider } = require('../helpers/testApp');
 const valid = require('../fixtures/validAnalysis.json');
@@ -40,7 +41,7 @@ test('rejections release capacity for valid uppercase files without a JD', async
   provider.mock.mockImplementation(async () => JSON.stringify(valid));
   for (const [filename, buffer] of [['cv.PDF', makePdf()], ['cv.DOCX', docx]]) {
     const { body } = await post().attach('resume', buffer, { filename, contentType: generic }).expect(200);
-    assert.deepEqual(body.data, valid);
+    assertScoredAnalysis(body, valid);
   }
   assert.equal(provider.mock.callCount(), 2);
 });

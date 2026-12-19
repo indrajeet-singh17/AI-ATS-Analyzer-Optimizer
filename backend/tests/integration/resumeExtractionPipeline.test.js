@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const extraction = require('../../src/services/resumeExtraction.service');
 const original = extraction.extractResumeProfile;
 let observed;
@@ -14,7 +15,7 @@ test('verified upload constructs the internal profile before sending the unchang
   assert.equal(observed.contact.name.value, 'José García');
   assert.equal(observed.metrics[0].value, '35%');
   assert.ok(provider.mock.calls[0].arguments[2].includes(observed.sourceText));
-  assert.deepEqual(body.data, { ...valid, matchedKeywords: [], missingKeywords: [], recommendedKeywords: [] });
+  assertScoredAnalysis(body, { ...valid, matchedKeywords: [], missingKeywords: [], recommendedKeywords: [] });
   assert.equal(body.meta.jobMatching.status, 'insufficient');
   assert.doesNotMatch(JSON.stringify(body.meta), /José|sourceText|contact|profile/);
 });

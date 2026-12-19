@@ -1,0 +1,79 @@
+# Deterministic scoring methodology
+
+Scoring version 1.0.0 applies initial heuristic weights to the normalized resume
+profile and evidence-backed job comparison. These weights need calibration against
+representative resumes. Scores measure observable evidence rather than employer
+screening probabilities.
+
+## Calculation
+
+Each category retains its raw numerator, denominator, configured weight, supporting
+resume spans and linked requirement IDs. A denominator of zero produces an unavailable
+category. For eligible categories, the score is 100 × numerator / denominator.
+The overall score is the weighted mean of eligible category scores, rounded to the
+nearest integer at the end. Unavailable categories are excluded and applicable weight
+is recorded. Identical evidence and configuration give identical scores.
+
+## Resume Quality Score
+
+| Category | Weight | Measurement |
+| --- | ---: | --- |
+| Section completeness | 20 | Three checks for a contact method, documented background, and summary, objective or identified role/qualification |
+| Background evidence | 20 | Supported experience and project field checks, or education checks when neither is assessable |
+| Achievement specificity | 20 | One point per distinct extracted action statement plus one for an explicitly stated metric, out of twice the number of statements |
+| Skills presentation | 15 | One point for an explicit skills section plus one per distinct recognized skill with an action-context mention, out of one plus the number of recognized skills when assessable |
+| Structural readability | 15 | Recognized nonempty sections divided by recognized section headings |
+| Parsing compatibility | 10 | Absence of format-specific extraction warnings and replacement character warnings |
+
+Experience field checks use one documented role, employer, date range and action
+statement. Project checks use an identified title and contribution. Education checks
+use a documented qualification and institution. Dates and academic grades are optional
+for the education check. A background category can draw on education for entry-level
+candidates. Missing project or work records leave their corresponding section scores
+unavailable. Unknown vocabulary and action phrases can reduce assessment coverage.
+An unclassifiable document with insufficient substantive evidence receives no quality
+score. Extraction compatibility measures text extraction only; font sizes, margins
+and visual order are outside this method.
+
+## Job Match Score
+
+| Category | Weight | Measurement |
+| --- | ---: | --- |
+| Required skill coverage | 35 | Matched unique assessed required skills / assessed required skills |
+| Experience and responsibilities | 25 | Matched assessed experience and responsibility requirements / assessed requirements |
+| Preferred skill coverage | 10 | Matched unique assessed preferred skills / assessed preferred skills |
+| Qualification alignment | 10 | Matched assessed education, certification and qualification requirements / assessed requirements |
+| Domain and role terminology | 10 | Matched assessed domain terms and skills with unspecified priority / assessed terms |
+| Contextual evidence | 10 | Matched unique skills with action-context evidence / matched unique skills |
+
+A job description must yield at least one assessable requirement. No job description
+or insufficient evidence produces an unavailable Job Match Score. Ambiguous and
+unassessable requirements are excluded and counted separately. A partial match
+indicates that some identified requirements were unassessed. A high result based on
+few assessed requirements should be interpreted alongside coverage. Unknown tenure,
+credentials and responsibility alignment remain unavailable rather than presumed
+missing. The terminology and contextual metrics reflect mentions, not confirmed
+proficiency or employment performance.
+
+Required and preferred aliases are canonicalized by the matching service. Repeated
+mentions and identical accomplishment statements do not add scoring credit.
+Contextual support is a single presence check per matched skill. Repetition warnings
+have no arbitrary numerical penalty.
+
+## Current API compatibility
+
+Phase 8 calculates both complete breakdowns internally. The existing `atsScore`
+field carries Resume Quality Score, with the six legacy section indicators calculated
+from corresponding evidence. `sectionScores.keywords` is the unweighted coverage
+of assessable distinct job skills, or null without assessable job skills.
+`sectionScores.formatting` is text extraction compatibility. The legacy section
+indicators differ from the weighted quality categories and should not be averaged.
+
+Null means unavailable and zero is an observed zero. The current response retains
+`meta.scoringVersion` and `meta.scoreBasis` so consumers can interpret the legacy
+score. The versioned public dual-score and breakdown contract belongs to Phase 9.
+
+AI provides coaching. Scores in model output are ignored; absent model scores are
+accepted when the remaining response passes the current coaching validation. The
+current endpoint still requires a successful AI response. Provider outages continue
+to use controlled errors until verified partial results are introduced.

@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const { api, provider } = require('../helpers/testApp');
 const valid = require('../fixtures/validAnalysis.json');
 const { accounting } = require('../fixtures/jobDescriptions');
@@ -18,7 +19,8 @@ for (const [filename, buffer] of [['sample.docx', docx], ['sample.pdf', makePdf(
     assert.ok(prompt.includes('===\n' + accounting + '\n==='));
     if (filename.endsWith('.pdf')) assert.ok(prompt.includes(text));
     assert.equal(body.success, true);
-    assert.deepEqual(body.data, { ...valid, matchedKeywords: [], missingKeywords: ['Financial reporting'], recommendedKeywords: [] });
+    assertScoredAnalysis(body, { ...valid, matchedKeywords: [], missingKeywords: ['Financial reporting'], recommendedKeywords: [] });
+    assert.equal(body.data.sectionScores.keywords, 0);
     assert.equal(body.meta.jobMatching.skillStatus, 'available');
     assert.equal(body.meta.modelUsed, MODEL_PRIORITY_LIST[0]);
     assert.ok(body.meta.extractedLength >= 50);

@@ -1,4 +1,4 @@
-# API contract after Phase 7
+# API contract after Phase 8
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -39,10 +39,10 @@ is shared by the API and frontend tests. The normalized provider result has the 
 
 | Fields | Type |
 | --- | --- |
-| atsScore | Integer from 0 to 100 |
+| atsScore | Calculated Resume Quality Score, integer from 0 to 100 or null |
 | detectedRole, resumeSummary, experienceAnalysis, educationAnalysis, finalRecommendation | Strings |
 | strengths, weaknesses, matchedKeywords, missingKeywords, recommendedKeywords, skillsDetected, suggestedSkills, grammarSuggestions, formattingSuggestions, atsIssues | Arrays of strings |
-| sectionScores | Integer scores for skills, projects, experience, education, keywords, formatting |
+| sectionScores | Calculated integer scores or null for skills, projects, experience, education, keywords, formatting |
 | sectionWiseFeedback | Strings for summary, experience, education, skills, projects. |
 | improvedBulletPoints | Array of objects with original and improved strings |
 
@@ -52,13 +52,15 @@ page count or null for DOCX) and `extractionWarnings` (an array of safe codes).
 Possible warnings are PAGES_WITHOUT_TEXT, DOCX_EXTRACTION_WARNING and
 REPLACEMENT_CHARACTERS. Raw text and paragraph arrays stay out of metadata.
 
-A success requires an integer overall score and all six integer section scores in 0–100.
+Calculated scores are independent of AI output. Null indicates unavailable evidence.
+The backend computes both quality and job-match breakdowns internally. The legacy
+overall score is resume quality. See [scoring methodology](scoring-methodology.md).
+Metadata adds scoringVersion and scoreBasis.
 When a job description is supplied, the backend independently extracts requirements
 and compares them against the resume. The existing matched and missing keyword arrays
 contain unique assessable skill terms from that comparison. A missing term means
 no supported mention was detected. Recommendations in the keyword array are omitted
-for job-specific analysis. AI-generated scores and other coaching fields retain their
-existing meaning.
+for job-specific analysis. Other AI coaching fields retain their existing meaning.
 
 `meta.jobMatching` reports `status` and `skillStatus` (absent, insufficient or available),
 counts of matched, missing and unassessed requirements, and a boolean repetitionWarning.
@@ -67,7 +69,7 @@ keeps the existing general AI keyword guidance, with status absent.
 
 Matched and missing keywords must be arrays of nonblank strings. Empty arrays are valid.
 Invalid responses advance to the next configured model. If none succeeds, the final
-attempt determines the error. No local scores or recommendations are substituted.
+attempt determines the error. Partial success on AI failure is scheduled for Phase 9.
 
 UploadPage merges meta into the data object, saves it to React state and passes it in
 router state. ResultsPage prefers router state and redirects to /upload when both are absent.

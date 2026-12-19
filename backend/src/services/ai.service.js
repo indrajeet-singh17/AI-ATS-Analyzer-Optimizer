@@ -1,7 +1,7 @@
 const { MODEL_PRIORITY_LIST, MODEL_TIMEOUT_MS } = require('../config/aiModels.config');
 const { SYSTEM_PROMPT, buildUserPrompt } = require('../prompts/resumeAnalysis.prompt');
 const { callOpenRouterModel } = require('./openrouter.client');
-const { parseAndValidateAIResponse } = require('../utils/jsonValidator');
+const { parseAndValidateAIResponse, validateCalculatedScores } = require('../utils/jsonValidator');
 const env = require('../config/env');
 const logger = require('../utils/logger');
 const AnalysisError = require('../errors/AnalysisError');
@@ -9,15 +9,17 @@ const AnalysisError = require('../errors/AnalysisError');
 /**
  * Analyzes resume text against optional job description using OpenRouter multi-model fallback.
  * @param {string} resumeText 
- * @param {string} jobDescription 
+ * @param {string} jobDescription
+ * @param {Object} calculatedScores Trusted backend-calculated scores
  * @returns {Promise<{ data: Object, modelUsed: string }>} Normalized analysis result
  */
-async function analyzeResumeText(resumeText, jobDescription = '') {
+async function analyzeResumeText(resumeText, jobDescription = '', calculatedScores) {
   const key = env.OPENROUTER_API_KEY?.trim();
   if (!key || key === 'your_openrouter_api_key_here' || key === 'dummy_key') {
     throw new AnalysisError('AI_SERVICE_UNAVAILABLE');
   }
 
+  const scores = validateCalculatedScores(calculatedScores);
   const userPrompt = buildUserPrompt(resumeText, jobDescription);
   let failure = 'AI_SERVICE_UNAVAILABLE';
 
@@ -40,7 +42,7 @@ async function analyzeResumeText(resumeText, jobDescription = '') {
     }
 
     try {
-      return { data: parseAndValidateAIResponse(raw), modelUsed: model };
+      return { data: parseAndValidateAIResponse(raw, scores), modelUsed: model };
     } catch {
       failure = 'AI_RESPONSE_INVALID';
       logger.warn('Invalid analysis from model [' + model + ']');

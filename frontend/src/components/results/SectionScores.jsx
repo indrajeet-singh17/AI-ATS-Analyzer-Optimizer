@@ -2,20 +2,20 @@ import React from 'react';
 import { Code, FolderGit2, Briefcase, GraduationCap, KeyRound, LayoutTemplate } from 'lucide-react';
 
 const categoryConfig = [
-  { key: 'skills', label: 'Skills & Tech Stack', icon: Code, color: 'from-blue-500 to-indigo-500' },
-  { key: 'projects', label: 'Project Impact', icon: FolderGit2, color: 'from-purple-500 to-pink-500' },
+  { key: 'skills', label: 'Skill Presentation', icon: Code, color: 'from-blue-500 to-indigo-500' },
+  { key: 'projects', label: 'Project Evidence', icon: FolderGit2, color: 'from-purple-500 to-pink-500' },
   { key: 'experience', label: 'Work Experience', icon: Briefcase, color: 'from-emerald-500 to-teal-500' },
-  { key: 'education', label: 'Education & Certs', icon: GraduationCap, color: 'from-cyan-500 to-blue-500' },
-  { key: 'keywords', label: 'Keyword Density', icon: KeyRound, color: 'from-amber-500 to-orange-500' },
-  { key: 'formatting', label: 'ATS Format Compliance', icon: LayoutTemplate, color: 'from-rose-500 to-red-500' }
+  { key: 'education', label: 'Education Evidence', icon: GraduationCap, color: 'from-cyan-500 to-blue-500' },
+  { key: 'keywords', label: 'Job Skill Coverage', icon: KeyRound, color: 'from-amber-500 to-orange-500' },
+  { key: 'formatting', label: 'Text Extraction Compatibility', icon: LayoutTemplate, color: 'from-rose-500 to-red-500' }
 ];
 
 export default function SectionScores({ scores = {} }) {
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold text-white tracking-tight">Category Score Breakdown</h3>
-        <span className="text-xs text-gray-400 font-mono">Normalized ATS Scoring</span>
+        <h3 className="text-lg font-bold text-white tracking-tight">Section Evidence</h3>
+        <span className="text-xs text-gray-400 font-mono">Calculated indicators</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

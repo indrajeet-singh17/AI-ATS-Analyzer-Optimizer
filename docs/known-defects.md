@@ -1,4 +1,4 @@
-# Known limitations after Phase 7
+# Known limitations after Phase 8
 
 The original Unicode-loss characterization now verifies preservation. Tests exercise
 the original padded PDF and a compact equivalent, WinAnsi PDF characters, multilingual
@@ -37,7 +37,8 @@ zero scores and empty findings. The upload flow tests cover retry after 502, 503
 - Quotas and concurrency counters are process-local. Restarts reset them and replicas do not share them.
 - The model chain can outlast the browser timeout. Provider availability, retries and live
   responses are outside these isolated tests.
-- Model-generated scores lack a deterministic rubric. Rewrites lack source verification.
+- Numerical scoring uses initial deterministic evidence-based weights. Calibration
+  with representative resumes remains necessary. AI rewrites lack source verification.
 - Browser tests cover page behavior in jsdom. They do not test deployed routing, Axios
   transport, visual layout or a live browser-to-server session.
 - Extraction logs contain counts and warning codes. Broader provider logging and privacy review remain separate work.

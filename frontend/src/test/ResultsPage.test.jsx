@@ -23,6 +23,9 @@ test('direct visit without analysis redirects to upload', async () => {
 test('dashboard renders overall score, role, section scores and model metadata', () => {
   show({ ...response.data, meta: response.meta })
   expect(screen.getByText('81')).toBeVisible()
+  expect(screen.getByText('Resume Quality Score')).toBeVisible()
+  expect(screen.getByText('Text Extraction Compatibility')).toBeVisible()
+  expect(screen.getByText('Job Skill Coverage')).toBeVisible()
   expect(screen.getByText('Test Analyst')).toBeVisible()
   for (const score of Object.values(response.data.sectionScores)) {
     expect(screen.getByText(score + '%')).toBeVisible()

@@ -3,6 +3,7 @@ const { analyzeResumeText } = require('../services/ai.service');
 const { extractResumeProfile } = require('../services/resumeExtraction.service');
 const { extractJobProfile } = require('../services/jobDescription.service');
 const { matchJobRequirements, adaptKeywordArrays, publicKeywordSummary } = require('../services/keywordMatching.service');
+const { scoreAnalysis, legacyScores } = require('../services/scoring.service');
 const logger = require('../utils/logger');
 
 async function analyzeResume(req, res, next) {
@@ -18,11 +19,12 @@ async function analyzeResume(req, res, next) {
     const profile = extractResumeProfile(document);
     const job = extractJobProfile(jobDescription);
     const comparison = matchJobRequirements(profile, job);
+    const scoring = scoreAnalysis(profile, document, comparison);
     const resumeText = profile.sourceText;
     const { metadata, warnings } = document;
 
     // Only validated model output reaches the success envelope. Failures go to next(error).
-    const { data: analysisResult, modelUsed } = await analyzeResumeText(resumeText, jobDescription);
+    const { data: analysisResult, modelUsed } = await analyzeResumeText(resumeText, jobDescription, legacyScores(scoring));
 
     const processingTimeMs = Date.now() - startTime;
 
@@ -39,7 +41,9 @@ async function analyzeResume(req, res, next) {
         format: req.document.format,
         pageCount: metadata.pageCount,
         extractionWarnings: warnings,
-        jobMatching: publicKeywordSummary(comparison)
+        jobMatching: publicKeywordSummary(comparison),
+        scoringVersion: scoring.scoringVersion,
+        scoreBasis: 'resume-quality'
       }
     });
 

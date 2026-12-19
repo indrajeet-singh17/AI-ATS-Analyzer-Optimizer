@@ -9,19 +9,20 @@ export default function ScoreOverview({ score, role = '', summary = '' }) {
   const strokeDashoffset = available ? circumference - (score / 100) * circumference : circumference;
 
   const getScoreBadge = (s) => {
-    if (s >= 80) return { label: 'Excellent ATS Match', bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' };
-    if (s >= 65) return { label: 'Good Match - Minor Tweaks', bg: 'bg-blue-500/10 border-blue-500/30 text-blue-400' };
+    if (s >= 80) return { label: 'Strong documented quality', bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' };
+    if (s >= 65) return { label: 'Good documented quality', bg: 'bg-blue-500/10 border-blue-500/30 text-blue-400' };
     if (s >= 50) return { label: 'Needs Optimization', bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400' };
-    return { label: 'Low Compatibility', bg: 'bg-rose-500/10 border-rose-500/30 text-rose-400' };
+    return { label: 'Limited documented quality', bg: 'bg-rose-500/10 border-rose-500/30 text-rose-400' };
   };
 
-  const scoreBadge = available ? getScoreBadge(score) : { label: 'ATS score unavailable', bg: 'text-gray-400 border-white/10' };
+  const scoreBadge = available ? getScoreBadge(score) : { label: 'Resume quality score unavailable', bg: 'text-gray-400 border-white/10' };
 
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 relative overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left: Score Gauge (4 cols) */}
         <div className="lg:col-span-5 flex flex-col items-center justify-center text-center space-y-4">
+          <h2 className="text-sm font-semibold text-gray-200">Resume Quality Score</h2>
           <div className="relative w-44 h-44 flex items-center justify-center">
             {/* Background Circle */}
             <svg className="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
@@ -66,6 +67,7 @@ export default function ScoreOverview({ score, role = '', summary = '' }) {
             <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full border ${scoreBadge.bg}`}>
               {scoreBadge.label}
             </span>
+            <p className="text-xs text-gray-400">Evidence-based resume assessment</p>
           </div>
         </div>
 
