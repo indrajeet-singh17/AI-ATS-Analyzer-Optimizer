@@ -1,0 +1,19 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const extraction = require('../../src/services/resumeExtraction.service');
+const original = extraction.extractResumeProfile;
+let observed;
+extraction.extractResumeProfile = doc => { observed = original(doc); return observed; };
+const { api, provider } = require('../helpers/testApp');
+const { word } = require('../fixtures/documents/multilingualFixtures');
+const valid = require('../fixtures/validAnalysis.json');
+test('verified upload constructs the internal profile before sending the unchanged text to mocked AI', async () => {
+  provider.mock.mockImplementation(async () => JSON.stringify(valid));
+  const { body } = await api.post('/api/resume/analyze').field('jobDescription','Analyst')
+    .attach('resume', await word(['Name: José García','Skills: SQL, React.js','Experience','• Reduced reporting time by 35%.']), 'test.docx').expect(200);
+  assert.equal(observed.contact.name.value, 'José García');
+  assert.equal(observed.metrics[0].value, '35%');
+  assert.ok(provider.mock.calls[0].arguments[2].includes(observed.sourceText));
+  assert.deepEqual(body.data, valid);
+  assert.doesNotMatch(JSON.stringify(body.meta), /José|sourceText|contact|profile/);
+});

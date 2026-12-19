@@ -1,4 +1,4 @@
-# Known limitations after Phase 5
+# Known limitations after Phase 6
 
 The original Unicode-loss characterization now verifies preservation. Tests exercise
 the original padded PDF and a compact equivalent, WinAnsi PDF characters, multilingual
@@ -12,6 +12,13 @@ scores and missing keyword lists. Dashboard tests distinguish unavailable data f
 zero scores and empty findings. The upload flow tests cover retry after 502, 503 and 504.
 
 ## Additional limitations
+
+- Deterministic resume extraction uses conservative heading, terminology, date and
+  statement patterns. Unrecognized terminology, implicit contact identity and
+  ambiguous experience or project headers may remain unresolved. Mentions are not
+  proof of proficiency. Year-only dates and current employment without an explicit
+  reference month have unavailable aggregate duration. Certification and language
+  details remain partial when their labels are ambiguous.
 
 - Missing PDF character mappings, unusual fonts and complex columns can still cause
   incorrect text or reading order. No OCR is performed. Image-only classification relies

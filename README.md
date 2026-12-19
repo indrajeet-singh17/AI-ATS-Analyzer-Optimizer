@@ -58,6 +58,15 @@ minimum is retained. NFC normalization preserves Unicode and collapses excess wh
 The internal paragraphs array contains nonempty text lines, with blank lines retained
 in the full normalized text for paragraph and page separation.
 
+## Structured resume extraction
+
+The backend builds an internal resume profile with section boundaries, explicit contact
+details, supported skill aliases, experience and education records, projects,
+qualifications and achievement evidence. Evidence references use UTF-16 offsets in
+the normalized text. The profile is validated before the existing AI analysis.
+Unknown facts remain unavailable. Month-level experience duration counts distinct
+calendar months and requires an explicit reference month for current employment.
+
 ## Backend configuration
 
 Use the repository root [.env.example](.env.example) as a guide. The backend validates

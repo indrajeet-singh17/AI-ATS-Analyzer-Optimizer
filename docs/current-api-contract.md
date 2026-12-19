@@ -1,4 +1,4 @@
-# API contract after Phase 5
+# API contract after Phase 6
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -26,6 +26,11 @@ Unknown text fields, repeated descriptions and non-multipart requests are reject
 
 Only verified PDFs and DOCX packages reach PDF.js and Mammoth respectively.
 Fewer than 50 cleaned characters results in 422. Legacy DOC requires conversion.
+
+The backend constructs a validated internal resume profile from the normalized
+document before AI analysis. Evidence offsets refer to the normalized UTF-16 text.
+The profile is kept in request memory. AI receives the same normalized text and
+job description as before. The public response has no new profile or contact fields.
 
 ### Success
 
