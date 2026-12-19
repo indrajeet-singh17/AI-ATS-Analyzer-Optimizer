@@ -59,6 +59,7 @@ export default function ResultsPage({ analysisResult }) {
             matched={data.matchedKeywords}
             missing={data.missingKeywords}
             recommended={data.recommendedKeywords}
+            comparison={data.meta?.jobMatching}
           />
         </div>
       </div>

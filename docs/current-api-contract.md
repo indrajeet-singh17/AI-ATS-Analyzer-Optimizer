@@ -1,4 +1,4 @@
-# API contract after Phase 6
+# API contract after Phase 7
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -53,6 +53,18 @@ Possible warnings are PAGES_WITHOUT_TEXT, DOCX_EXTRACTION_WARNING and
 REPLACEMENT_CHARACTERS. Raw text and paragraph arrays stay out of metadata.
 
 A success requires an integer overall score and all six integer section scores in 0–100.
+When a job description is supplied, the backend independently extracts requirements
+and compares them against the resume. The existing matched and missing keyword arrays
+contain unique assessable skill terms from that comparison. A missing term means
+no supported mention was detected. Recommendations in the keyword array are omitted
+for job-specific analysis. AI-generated scores and other coaching fields retain their
+existing meaning.
+
+`meta.jobMatching` reports `status` and `skillStatus` (absent, insufficient or available),
+counts of matched, missing and unassessed requirements, and a boolean repetitionWarning.
+The internal job and resume evidence stays in request memory. A missing job description
+keeps the existing general AI keyword guidance, with status absent.
+
 Matched and missing keywords must be arrays of nonblank strings. Empty arrays are valid.
 Invalid responses advance to the next configured model. If none succeeds, the final
 attempt determines the error. No local scores or recommendations are substituted.

@@ -1,7 +1,15 @@
 import React from 'react';
 import { CheckCircle2, AlertTriangle, PlusCircle, KeyRound } from 'lucide-react';
 
-export default function KeywordAnalysis({ matched, missing, recommended }) {
+export default function KeywordAnalysis({ matched, missing, recommended, comparison }) {
+  if (comparison?.skillStatus === 'insufficient') {
+    return (
+      <div className="glass-card p-6 space-y-2 text-gray-400">
+        <p>Keyword comparison unavailable. The job description has no reliably assessable skill requirements.</p>
+        {comparison.repetitionWarning && <p className="text-xs text-amber-400">Repeated skill mentions detected. Repetition does not increase keyword coverage.</p>}
+      </div>
+    );
+  }
   if (!Array.isArray(matched) || !Array.isArray(missing)) {
     return <p className="glass-card p-6 text-gray-400">Keyword analysis unavailable</p>;
   }
@@ -10,7 +18,7 @@ export default function KeywordAnalysis({ matched, missing, recommended }) {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-purple-400" />
-          <span>Keyword Match & Density Analysis</span>
+          <span>{comparison?.skillStatus === 'absent' ? 'General AI keyword guidance' : 'Keyword Match & Density Analysis'}</span>
         </h3>
         <span className="text-xs text-gray-400 font-mono">
           {matched.length} Matched • {missing.length} Missing
@@ -18,6 +26,15 @@ export default function KeywordAnalysis({ matched, missing, recommended }) {
       </div>
 
       <div className="space-y-6">
+        {comparison?.skillStatus === 'available' && (
+          <p className="text-xs text-gray-400">Unique job-description skill mentions. A missing keyword means it was not found in the resume. Mentions alone do not confirm proficiency.</p>
+        )}
+        {comparison?.unassessedRequirements > 0 && (
+          <p className="text-xs text-gray-400">{comparison.unassessedRequirements} requirements could not be reliably assessed.</p>
+        )}
+        {comparison?.repetitionWarning && (
+          <p className="text-xs text-amber-400">Repeated skill mentions detected. Repetition does not increase keyword coverage.</p>
+        )}
         {/* Matched Keywords */}
         <div className="space-y-3">
           <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">

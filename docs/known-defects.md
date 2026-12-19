@@ -1,4 +1,4 @@
-# Known limitations after Phase 6
+# Known limitations after Phase 7
 
 The original Unicode-loss characterization now verifies preservation. Tests exercise
 the original padded PDF and a compact equivalent, WinAnsi PDF characters, multilingual
@@ -12,6 +12,12 @@ scores and missing keyword lists. Dashboard tests distinguish unavailable data f
 zero scores and empty findings. The upload flow tests cover retry after 502, 503 and 504.
 
 ## Additional limitations
+
+- Job matching recognizes explicit requirements and supported skill terminology.
+  Ambiguous alternatives, domain-specific experience and unsupported qualifications
+  may remain unassessed. Literal skill mentions do not establish proficiency.
+  Repetition warnings use a five-mention threshold and a repeated-line or lack-of-context
+  heuristic. They do not establish intent or change any score.
 
 - Deterministic resume extraction uses conservative heading, terminology, date and
   statement patterns. Unrecognized terminology, implicit contact identity and

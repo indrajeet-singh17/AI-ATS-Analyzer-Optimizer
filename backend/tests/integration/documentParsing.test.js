@@ -38,7 +38,8 @@ test('multilingual DOCX reaches mocked provider without raw text in metadata', a
     .attach('resume', await word(), 'cv.docx').expect(200);
   const prompt = provider.mock.calls[0].arguments[2];
   for (const value of [...lines, 'Analyst – Zürich']) assert.ok(prompt.includes(value));
-  assert.deepEqual(body.data, valid);
+  assert.deepEqual(body.data, { ...valid, matchedKeywords: [], missingKeywords: [], recommendedKeywords: [] });
+  assert.equal(body.meta.jobMatching.status, 'insufficient');
   assert.equal(body.meta.pageCount, null);
   assert.equal(body.meta.format, 'docx');
   assert.doesNotMatch(JSON.stringify(body.meta), /José|paragraphs|Table text/);

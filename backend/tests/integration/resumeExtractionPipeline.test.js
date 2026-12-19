@@ -14,6 +14,7 @@ test('verified upload constructs the internal profile before sending the unchang
   assert.equal(observed.contact.name.value, 'José García');
   assert.equal(observed.metrics[0].value, '35%');
   assert.ok(provider.mock.calls[0].arguments[2].includes(observed.sourceText));
-  assert.deepEqual(body.data, valid);
+  assert.deepEqual(body.data, { ...valid, matchedKeywords: [], missingKeywords: [], recommendedKeywords: [] });
+  assert.equal(body.meta.jobMatching.status, 'insufficient');
   assert.doesNotMatch(JSON.stringify(body.meta), /José|sourceText|contact|profile/);
 });

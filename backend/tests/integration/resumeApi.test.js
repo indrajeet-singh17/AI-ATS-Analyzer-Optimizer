@@ -18,7 +18,8 @@ for (const [filename, buffer] of [['sample.docx', docx], ['sample.pdf', makePdf(
     assert.ok(prompt.includes('===\n' + accounting + '\n==='));
     if (filename.endsWith('.pdf')) assert.ok(prompt.includes(text));
     assert.equal(body.success, true);
-    assert.deepEqual(body.data, valid);
+    assert.deepEqual(body.data, { ...valid, matchedKeywords: [], missingKeywords: ['Financial reporting'], recommendedKeywords: [] });
+    assert.equal(body.meta.jobMatching.skillStatus, 'available');
     assert.equal(body.meta.modelUsed, MODEL_PRIORITY_LIST[0]);
     assert.ok(body.meta.extractedLength >= 50);
     assert.ok(body.meta.processingTimeMs >= 0);

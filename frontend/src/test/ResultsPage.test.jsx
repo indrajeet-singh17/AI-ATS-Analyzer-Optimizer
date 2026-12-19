@@ -43,3 +43,26 @@ test('missing section score displays unavailable', () => {
   expect(screen.getByText('Unavailable')).toBeVisible()
   expect(screen.queryByText('70%')).not.toBeInTheDocument()
 })
+
+test('unassessable job description shows an unavailable comparison', () => {
+  show({ ...response.data, matchedKeywords: [], missingKeywords: [], meta: {
+    ...response.meta, jobMatching: { skillStatus: 'insufficient', repetitionWarning: true }
+  } })
+  expect(screen.getByText(/Keyword comparison unavailable/)).toBeVisible()
+  expect(screen.getByText(/Repeated skill mentions detected/)).toBeVisible()
+  expect(screen.queryByText(/No missing keywords reported/)).not.toBeInTheDocument()
+})
+
+test('general AI guidance is distinguished from a job match', () => {
+  show({ ...response.data, meta: { ...response.meta, jobMatching: { skillStatus: 'absent' } } })
+  expect(screen.getByText('General AI keyword guidance')).toBeVisible()
+})
+
+test('verified job keywords disclose mention limits and unassessed requirements', () => {
+  show({ ...response.data, meta: { ...response.meta, jobMatching: {
+    skillStatus: 'available', unassessedRequirements: 2, repetitionWarning: true
+  } } })
+  expect(screen.getByText(/Unique job-description skill mentions/)).toBeVisible()
+  expect(screen.getByText(/2 requirements could not be reliably assessed/)).toBeVisible()
+  expect(screen.getByText(/Repeated skill mentions detected/)).toBeVisible()
+})

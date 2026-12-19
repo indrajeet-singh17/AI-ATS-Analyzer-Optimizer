@@ -39,7 +39,7 @@ export default function JobDescriptionInput({ value, onChange, onClear }) {
 
       <div className="flex items-center space-x-2 text-xs text-blue-400/80 bg-blue-500/5 border border-blue-500/10 p-2.5 rounded-xl">
         <Sparkles className="w-3.5 h-3.5 shrink-0" />
-        <span>Pasting a job description enables precise target keyword comparison & tailor-fit recommendations.</span>
+        <span>Add specific required and preferred qualifications for keyword comparison against your resume.</span>
       </div>
     </div>
   );
