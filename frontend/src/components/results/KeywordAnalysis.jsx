@@ -1,7 +1,25 @@
 import React from 'react';
 import { CheckCircle2, AlertTriangle, PlusCircle, KeyRound } from 'lucide-react';
+import RequirementCoverage from './RequirementCoverage';
+import UnavailableSection from './UnavailableSection';
 
-export default function KeywordAnalysis({ matched, missing, recommended, comparison }) {
+export default function KeywordAnalysis({ matched, missing, recommended, comparison, versioned, evidence, jobDescriptionProvided }) {
+  if (versioned) {
+    if (!jobDescriptionProvided) return <UnavailableSection title="Job requirement evidence">Job-specific keyword analysis requires a job description.</UnavailableSection>;
+
+    return (
+      <section className="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <h2 className="text-lg font-bold text-white flex items-center gap-2">
+          <KeyRound aria-hidden="true" className="w-5 h-5 text-purple-400 shrink-0" /> Job requirement evidence
+        </h2>
+        <p className="text-sm text-gray-300">Distinct skill requirements grouped by priority. Missing means matching resume evidence was not found. Unassessed requirements could not be compared reliably. Mentions alone do not establish proficiency.</p>
+        {comparison?.skillStatus === 'insufficient' && <p className="text-sm text-gray-400">Keyword comparison unavailable. The job description has no reliably assessable skill requirements.</p>}
+        {comparison?.unassessedRequirements > 0 && <p className="text-sm text-amber-300">{comparison.unassessedRequirements} requirements could not be reliably assessed.</p>}
+        {comparison?.repetitionWarning && <p className="text-xs text-amber-300">Repeated skill mentions detected. Repetition does not increase keyword coverage.</p>}
+        <RequirementCoverage rows={evidence} />
+      </section>
+    );
+  }
   if (comparison?.skillStatus === 'insufficient') {
     return (
       <div className="glass-card p-6 space-y-2 text-gray-400">

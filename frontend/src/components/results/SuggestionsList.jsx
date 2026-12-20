@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
-import { Lightbulb, CheckSquare, Sparkles, AlertOctagon, HelpCircle, Layers } from 'lucide-react';
+import { Lightbulb, CheckSquare, Sparkles, AlertOctagon, Layers } from 'lucide-react';
 
 export default function SuggestionsList({
-  grammar = [],
-  formatting = [],
-  atsIssues = [],
+  grammar: grammarItems,
+  formatting: formattingItems,
+  atsIssues: issues,
   sectionFeedback = {}
 }) {
   const [activeTab, setActiveTab] = useState('section');
+  const grammar = Array.isArray(grammarItems) ? grammarItems : [];
+  const formatting = Array.isArray(formattingItems) ? formattingItems : [];
+  const atsIssues = Array.isArray(issues) ? issues : [];
+  const feedback = Object.entries(sectionFeedback || {}).filter(([, text]) => typeof text === 'string' && text.trim());
 
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 space-y-6">
@@ -18,8 +22,10 @@ export default function SuggestionsList({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex flex-wrap gap-2 p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+        <div role="group" aria-label="Feedback categories" className="flex flex-wrap gap-2 p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
           <button
+            type="button"
+            aria-pressed={activeTab === 'section'}
             onClick={() => setActiveTab('section')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'section' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
@@ -28,6 +34,8 @@ export default function SuggestionsList({
             Section Feedback
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === 'grammar'}
             onClick={() => setActiveTab('grammar')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'grammar' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
@@ -36,6 +44,8 @@ export default function SuggestionsList({
             Grammar & Style ({grammar.length})
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === 'formatting'}
             onClick={() => setActiveTab('formatting')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'formatting' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
@@ -44,6 +54,8 @@ export default function SuggestionsList({
             Formatting ({formatting.length})
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === 'ats'}
             onClick={() => setActiveTab('ats')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'ats' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
@@ -58,8 +70,7 @@ export default function SuggestionsList({
       <div className="space-y-4">
         {activeTab === 'section' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Object.entries(sectionFeedback).map(([section, text]) => (
-              text ? (
+            {feedback.length ? feedback.map(([section, text]) => (
                 <div key={section} className="glass-card p-5 rounded-2xl bg-white/5 border border-white/5 space-y-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-purple-400" />
@@ -67,8 +78,7 @@ export default function SuggestionsList({
                   </span>
                   <p className="text-sm text-gray-300 leading-relaxed">{text}</p>
                 </div>
-              ) : null
-            ))}
+            )) : <p className="text-sm text-gray-400">No verified section-specific suggestions were reported.</p>}
           </div>
         )}
 

@@ -19,3 +19,16 @@ test('only verified rewrites are rendered and copy excludes optional metric ques
   await user.click(screen.getByRole('button', { name: 'Copy' }))
   expect(write).toHaveBeenCalledExactlyOnceWith('Evaluated reports.')
 })
+
+test('clipboard failure leaves the verified rewrite visible and communicates the failure', async () => {
+  const user = userEvent.setup()
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Clipboard unavailable'))
+  render(<BulletPointsRewrite bulletPoints={[{
+    original: 'Reviewed reports.', improved: 'Evaluated reports.', sourceId: 'line-1',
+    verificationStatus: 'verified', metricSuggestions: []
+  }]} />)
+  await user.click(screen.getByRole('button', { name: 'Copy' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not copy.')
+  expect(screen.getByText('Evaluated reports.')).toBeVisible()
+  expect(screen.queryByText('Copied!')).not.toBeInTheDocument()
+})

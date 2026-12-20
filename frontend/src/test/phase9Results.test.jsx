@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ResultsPage from '../pages/ResultsPage'
@@ -23,22 +23,35 @@ function breakdown(score) {
 
 function versioned(mode = 'partial', jobScore = 0, jobProvided = true) {
   const quality = 81
+  const evidenceRow = (term, priority, status) => ({
+    term, priority, status, evidenceStrength: status === 'matched' ? 'contextual' : 'none',
+    resumeEvidenceCount: status === 'matched' ? 2 : 0, jobEvidenceCount: 1,
+    resumeSections: status === 'matched' ? ['experience', 'skills'] : []
+  })
+  const keywordEvidence = !jobProvided ? [] : jobScore === null ? [evidenceRow('Docker', 'required', 'unassessable')] :
+    jobScore === 0 ? [evidenceRow('Docker', 'required', 'missing')] : [
+      evidenceRow('React', 'required', 'matched'), evidenceRow('SQL', 'required', 'matched'),
+      evidenceRow('Docker', 'preferred', 'matched'), evidenceRow('Python', 'preferred', 'missing'),
+      evidenceRow('Kotlin', 'unspecified', 'missing')
+    ]
+  const matchedKeywords = keywordEvidence.filter(row => row.status === 'matched').map(row => row.term)
+  const missingKeywords = keywordEvidence.filter(row => row.status === 'missing').map(row => row.term)
+  const assessed = matchedKeywords.length + missingKeywords.length
+  const unassessed = keywordEvidence.length - assessed
   const sectionScores = { ...response.data.sectionScores, keywords: jobScore, projects: null }
   const data = {
     ...response.data, atsScore: quality, resumeQualityScore: quality, jobMatchScore: jobScore,
     qualityBreakdown: breakdown(quality),
     jobMatchBreakdown: { ...breakdown(jobScore), status: !jobProvided ? 'absent' : jobScore === null ? 'insufficient' : 'available',
-      requirementCount: jobProvided ? 1 : 0, assessedCount: jobScore === null ? 0 : 1,
-      unassessedCount: jobProvided && jobScore === null ? 1 : 0 },
+      requirementCount: keywordEvidence.length, assessedCount: assessed, unassessedCount: unassessed },
     sectionScores,
     sectionBreakdowns: Object.fromEntries(Object.entries(sectionScores).map(([key, value]) => [key, breakdown(value)])),
-    keywordEvidence: [],
+    keywordEvidence, matchedKeywords, missingKeywords, recommendedKeywords: [],
     deterministicFeedback: ['Measured section evidence is available.']
   }
   if (mode !== 'complete') Object.assign(data, {
     detectedRole: null, resumeSummary: null, strengths: [], weaknesses: [],
     experienceAnalysis: null, educationAnalysis: null, finalRecommendation: null,
-    matchedKeywords: [], missingKeywords: jobScore === 0 ? ['Docker'] : [], recommendedKeywords: [],
     suggestedSkills: [], grammarSuggestions: [], formattingSuggestions: [], atsIssues: [],
     sectionWiseFeedback: {}, improvedBulletPoints: [], skillsDetected: ['React']
   })
@@ -51,8 +64,8 @@ function versioned(mode = 'partial', jobScore = 0, jobProvided = true) {
       modelUsed: mode === 'complete' ? 'fixture-model' : null,
       jobDescriptionProvided: jobProvided, scoringVersion: '1.0.0', scoreBasis: 'resume-quality',
       format: 'docx', pageCount: null, extractionWarnings: [],
-      jobMatching: { status, skillStatus: status, matchedRequirements: 0,
-        missingRequirements: jobScore === 0 ? 1 : 0, unassessedRequirements: jobProvided && jobScore === null ? 1 : 0,
+      jobMatching: { status, skillStatus: status, matchedRequirements: matchedKeywords.length,
+        missingRequirements: missingKeywords.length, unassessedRequirements: unassessed,
         repetitionWarning: false },
       warnings: mode === 'partial' ? [{ code: 'AI_SERVICE_UNAVAILABLE', message: 'AI coaching could not be completed.' }] : []
     }
@@ -92,13 +105,106 @@ test('complete analysis retains AI coaching alongside both scores', () => {
   expect(screen.getByText('Resume Strengths')).toBeVisible()
 })
 
+test('score cards expose weighted calculation, exact evidence counts and excluded categories', async () => {
+  const value = versioned('complete', 60)
+  value.data.qualityBreakdown = {
+    score: 81, applicableWeight: 80, categories: [
+      { key: 'completeness', score: 100, weight: 20, numerator: 1, denominator: 1, explanation: 'Documented checks.', evidenceCount: 4, requirementCount: 0 },
+      { key: 'backgroundEvidence', score: 75, weight: 60, numerator: 3, denominator: 4, explanation: 'Background checks.', evidenceCount: 3, requirementCount: 0 },
+      { key: 'structuralReadability', score: null, weight: 20, numerator: 0, denominator: 0, explanation: 'No assessable headings.', evidenceCount: 0, requirementCount: 0 }
+    ]
+  }
+  const user = userEvent.setup()
+  show(value)
+  expect(screen.getByRole('meter', { name: 'Resume Quality Score' })).toHaveAttribute('aria-valuenow', '81')
+  expect(screen.getByRole('meter', { name: 'Job Match Score' })).toHaveAttribute('aria-valuenow', '60')
+  const disclosure = screen.getByText('View resume quality calculation').closest('summary')
+  const card = screen.getByRole('region', { name: 'Resume Quality Score' })
+  const details = disclosure.closest('details')
+  expect(details).not.toHaveAttribute('open')
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Upload New Resume' })).toHaveFocus()
+  await user.tab()
+  expect(disclosure).toHaveFocus()
+  await user.click(disclosure)
+  expect(details).toHaveAttribute('open')
+  expect(within(card).getByText(/Applicable weight:/)).toHaveTextContent('80')
+  expect(within(card).getByText(/Calculation: 3 \/ 4 · Weight 60/)).toBeVisible()
+  expect(within(card).getByText(/3 resume evidence references/)).toBeVisible()
+  expect(within(card).getByText(/0 \/ 0 · Weight 20 · Excluded from the total/)).toBeVisible()
+})
+
+test('required, preferred and unspecified skills disclose distinct evidence and partial coverage', async () => {
+  const value = versioned('complete', 60)
+  value.data.keywordEvidence.push({
+    term: 'Kubernetes', priority: 'required', status: 'unassessable', evidenceStrength: 'none',
+    resumeEvidenceCount: 0, jobEvidenceCount: 1, resumeSections: []
+  })
+  Object.assign(value.data.jobMatchBreakdown, { status: 'partial', requirementCount: 6, unassessedCount: 1 })
+  Object.assign(value.meta.jobMatching, { unassessedRequirements: 1, repetitionWarning: true })
+  value.meta.extractionWarnings.push('REPLACEMENT_CHARACTERS')
+  const user = userEvent.setup()
+  show(value)
+  expect(screen.getByText(/Partial coverage/)).toHaveTextContent('1 identified requirements were unassessed')
+  expect(screen.getByText('Required skills (3)')).toBeVisible()
+  expect(screen.getByText('Preferred skills (2)')).toBeVisible()
+  expect(screen.getByText('Skills with unspecified priority (1)')).toBeVisible()
+  expect(screen.getByText('Repeated skill mentions detected. Repetition does not increase keyword coverage.')).toBeVisible()
+  expect(screen.getByText(/Some characters could not be extracted reliably/)).toBeVisible()
+  const react = screen.getByText('React').closest('li')
+  await user.click(within(react).getByText('Evidence for React'))
+  expect(within(react).getByText('Action-context evidence')).toBeVisible()
+  expect(within(react).getByText('experience, skills')).toBeVisible()
+  const unassessed = screen.getByText('Kubernetes').closest('li')
+  expect(within(unassessed).getByText('Unassessed')).toBeVisible()
+  expect(within(unassessed).queryByText('Missing')).not.toBeInTheDocument()
+})
+
+test('unassessable job and zero resume score remain distinct and local coaching is unavailable', () => {
+  const value = versioned('local', null)
+  value.data.resumeQualityScore = value.data.atsScore = 0
+  value.data.qualityBreakdown = breakdown(0)
+  show(value)
+  expect(screen.getByRole('meter', { name: 'Resume Quality Score' })).toHaveAttribute('aria-valuenow', '0')
+  expect(screen.queryByRole('meter', { name: 'Job Match Score' })).not.toBeInTheDocument()
+  expect(screen.getByText('Insufficient assessable job requirements.')).toBeVisible()
+  expect(screen.getByText(/Keyword comparison unavailable/)).toBeVisible()
+  expect(screen.getByText(/require optional external coaching/)).toBeVisible()
+})
+
+test('long documented role and missing coaching fields stay readable with honest empty states', async () => {
+  const value = versioned('complete', 60)
+  value.data.detectedRole = 'Senior-' + 'InternationalOperationsEngineering'.repeat(10)
+  value.data.resumeSummary = null
+  value.data.strengths = []
+  value.data.weaknesses = []
+  value.data.sectionWiseFeedback = {}
+  value.data.improvedBulletPoints = []
+  value.data.finalRecommendation = null
+  const user = userEvent.setup()
+  show(value)
+  expect(screen.getByText(value.data.detectedRole)).toBeVisible()
+  expect(screen.getByText('Summary unavailable')).toBeVisible()
+  expect(screen.getByText('No supported strengths were reported.')).toBeVisible()
+  expect(screen.getByText('No supported improvement suggestions were reported.')).toBeVisible()
+  expect(screen.getByText('No verified section-specific suggestions were reported.')).toBeVisible()
+  expect(screen.getByText('No source-verified rewrites were available.')).toBeVisible()
+  expect(screen.getByText('Recommendation unavailable')).toBeVisible()
+  const formatting = screen.getByRole('button', { name: /Formatting/ })
+  await user.click(formatting)
+  expect(formatting).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('versioned response adapter rejects malformed versions, score and mode contradictions', () => {
   for (const change of [
     r => { r.meta.schemaVersion = '3.0' },
     r => { r.data.resumeQualityScore = 999 },
     r => { r.data.jobMatchScore = 50 },
     r => { r.meta.modelUsed = 'unavailable-model' },
-    r => { r.data.improvedBulletPoints = null }
+    r => { r.data.improvedBulletPoints = null },
+    r => { r.data.keywordEvidence[0].resumeEvidenceCount = 'unknown' },
+    r => { r.data.keywordEvidence[0].evidenceStrength = 'unknown' },
+    r => { r.data.qualityBreakdown.categories[0].evidenceCount = null }
   ]) {
     const malformed = versioned()
     change(malformed)

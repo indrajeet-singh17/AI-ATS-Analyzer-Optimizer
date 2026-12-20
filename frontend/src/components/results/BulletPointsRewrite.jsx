@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
-import { Sparkles, Copy, Check, ArrowRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Sparkles, Copy, Check } from 'lucide-react';
+import UnavailableSection from './UnavailableSection';
 
 export default function BulletPointsRewrite({ bulletPoints = [] }) {
   const [copiedIndex, setCopiedIndex] = useState(null);
+  const [copyError, setCopyError] = useState(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const verified = Array.isArray(bulletPoints) ? bulletPoints.filter(item =>
     item?.verificationStatus === 'verified' && typeof item.sourceId === 'string' && /^line-\d{1,4}$/.test(item.sourceId) &&
@@ -15,17 +19,22 @@ export default function BulletPointsRewrite({ bulletPoints = [] }) {
     try {
       await navigator.clipboard.writeText(item.improved);
     } catch {
+      clearTimeout(timer.current);
+      setCopiedIndex(null);
+      setCopyError(index);
       return;
     }
+    setCopyError(null);
     setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 2500);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopiedIndex(null), 2500);
   };
 
-  if (!verified.length) return null;
+  if (!verified.length) return <UnavailableSection title="Verified bullet rewrites">No source-verified rewrites were available.</UnavailableSection>;
 
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-blue-400" />
           <span>AI-Rewritten Experience Bullet Points</span>
@@ -43,17 +52,18 @@ export default function BulletPointsRewrite({ bulletPoints = [] }) {
               {/* Original */}
               <div className="space-y-1.5 p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/10">
                 <span className="text-xs font-semibold text-rose-400 uppercase tracking-wider">Original Bullet</span>
-                <p className="text-sm text-gray-300 leading-relaxed font-mono text-xs">{item.original}</p>
+                <p className="text-sm text-gray-300 leading-relaxed break-words">{item.original}</p>
               </div>
 
               {/* Improved */}
               <div className="space-y-1.5 p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/10 relative group">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-emerald-400" />
                     Verified Rewrite
                   </span>
                   <button
+                    type="button"
                     onClick={() => handleCopy(item, idx)}
                     className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition-colors"
                   >
@@ -70,7 +80,9 @@ export default function BulletPointsRewrite({ bulletPoints = [] }) {
                     )}
                   </button>
                 </div>
-                <p className="text-sm text-white font-medium leading-relaxed pr-12">{item.improved}</p>
+                <p className="text-sm text-white font-medium leading-relaxed break-words">{item.improved}</p>
+                {copyError === idx && <p role="alert" className="text-xs text-amber-300">Could not copy. Select the verified rewrite to copy it manually.</p>}
+                {copiedIndex === idx && <span role="status" className="sr-only">Verified rewrite copied</span>}
               </div>
             </div>
             {Array.isArray(item.metricSuggestions) && item.metricSuggestions.length > 0 && (

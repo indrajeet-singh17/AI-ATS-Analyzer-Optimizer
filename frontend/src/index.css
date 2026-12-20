@@ -74,6 +74,35 @@
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Results use native disclosures and visible keyboard focus. */
+.results-dashboard {
+  overflow-wrap: anywhere;
+}
+
+.results-dashboard .calculation-details > summary {
+  list-style: none;
+}
+
+.results-dashboard .calculation-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.results-dashboard .calculation-details[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.results-dashboard :is(button, a, summary):focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-dashboard, .results-dashboard * {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

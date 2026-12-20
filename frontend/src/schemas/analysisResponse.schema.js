@@ -14,7 +14,7 @@ function validBreakdown(value) {
     Number.isFinite(c.weight) && c.weight > 0 &&
     Number.isFinite(c.numerator) && c.numerator >= 0 && Number.isFinite(c.denominator) &&
     c.denominator >= c.numerator && c.score === (c.denominator ? 100 * c.numerator / c.denominator : null) &&
-    typeof c.explanation === 'string');
+    typeof c.explanation === 'string' && count(c.evidenceCount) && count(c.requirementCount));
   if (!valid) return false;
   const eligible = value.categories.filter(c => c.score !== null);
   const weight = eligible.reduce((total, c) => total + c.weight, 0);
@@ -48,6 +48,9 @@ export function isValidAnalysisResponse(response) {
   const modeStatus = { complete: 'available', partial: 'unavailable', local: 'not_requested' };
   const job = data.jobMatchBreakdown;
   const comparison = meta.jobMatching;
+  const keywordEvidence = data.keywordEvidence;
+  const keywordTerms = status => keywordEvidence.filter(row => row.status === status).map(row => row.term);
+  const sameTerms = (actual, expected) => actual.length === expected.length && actual.every((term, index) => term === expected[index]);
   return score(data.resumeQualityScore) && score(data.jobMatchScore) && data.atsScore === data.resumeQualityScore &&
     validBreakdown(data.qualityBreakdown) && data.qualityBreakdown.score === data.resumeQualityScore &&
     validBreakdown(job) && job.score === data.jobMatchScore &&
@@ -61,11 +64,17 @@ export function isValidAnalysisResponse(response) {
     ['matchedRequirements', 'missingRequirements', 'unassessedRequirements'].every(key => count(comparison[key])) &&
     typeof comparison.repetitionWarning === 'boolean' &&
     comparison.status === (job.status === 'partial' ? 'available' : job.status) &&
+    comparison.matchedRequirements + comparison.missingRequirements === job.assessedCount &&
+    comparison.unassessedRequirements === job.unassessedCount &&
     object(data.sectionScores) && object(data.sectionBreakdowns) &&
     keys.every(key => score(data.sectionScores[key]) && validBreakdown(data.sectionBreakdowns[key]) &&
       data.sectionBreakdowns[key].score === data.sectionScores[key]) &&
-    Array.isArray(data.keywordEvidence) && data.keywordEvidence.every(row => object(row) && typeof row.term === 'string' &&
-      ['required', 'preferred', 'unspecified'].includes(row.priority) && ['matched', 'missing', 'unassessable'].includes(row.status)) &&
+    Array.isArray(keywordEvidence) && keywordEvidence.every(row => object(row) && typeof row.term === 'string' && row.term.trim() &&
+      ['required', 'preferred', 'unspecified'].includes(row.priority) && ['matched', 'missing', 'unassessable'].includes(row.status) &&
+      ['none', 'mention', 'contextual', 'documented-duration'].includes(row.evidenceStrength) &&
+      count(row.resumeEvidenceCount) && count(row.jobEvidenceCount) && strings(row.resumeSections)) &&
+    (meta.jobDescriptionProvided ? sameTerms(data.matchedKeywords, keywordTerms('matched')) &&
+      sameTerms(data.missingKeywords, keywordTerms('missing')) && !data.recommendedKeywords.length : !keywordEvidence.length) &&
     strings(data.deterministicFeedback) &&
     Object.hasOwn(modeStatus, meta.analysisMode) && meta.aiStatus === modeStatus[meta.analysisMode] &&
     (meta.analysisMode === 'complete' ? typeof meta.modelUsed === 'string' && !!meta.modelUsed :
