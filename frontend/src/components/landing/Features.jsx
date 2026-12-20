@@ -21,7 +21,7 @@ const features = [
     color: 'text-accent-emerald',
     bg: 'bg-emerald-500/10 border-emerald-500/20',
     title: 'AI Bullet Point Rewriter',
-    description: 'Transform weak task descriptions into high-impact, metric-driven accomplishments with one-click copy functionality.'
+    description: 'Optional external AI coaching suggests source-verified wording edits with one-click copy functionality.'
   },
   {
     icon: ShieldAlert,

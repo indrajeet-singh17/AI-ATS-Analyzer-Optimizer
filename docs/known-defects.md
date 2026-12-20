@@ -38,9 +38,9 @@ unavailable data from zero and empty findings.
 - The provider chain has bounded retries and deadlines. Live model availability,
   account eligibility and latency remain unverified. Upload time and synchronous
   operations may extend total wall-clock time; remote computation may continue after cancellation.
-- Production startup still requires an AI key. Local-only selection is available in
-  the API. The browser upload UI continues to request AI-assisted analysis until
-  the privacy and processing-preference work.
+- Production startup still requires an AI key. The browser defaults to local-only
+  processing and sends the selected mode explicitly. Legacy API calls that omit
+  the mode still permit AI assistance.
 - Numerical scoring uses initial deterministic evidence-based weights. Calibration
   with representative resumes remains necessary. Rewrites are conservatively verified
   against actual source lines. Only a small set of equivalent opening verbs and
@@ -50,4 +50,5 @@ unavailable data from zero and empty findings.
   evidence. Recommendations are conditional and constrained to supported categories.
 - Browser tests cover page behavior in jsdom. They do not test deployed routing, Axios
   transport, visual layout or a live browser-to-server session.
-- Extraction logs contain counts and warning codes. Broader provider logging and privacy review remain separate work.
+- Contact filtering is best effort and may omit professional details from coaching.
+  Provider and hosting retention practices must be reviewed for each deployment.

@@ -16,4 +16,8 @@ test('analysis transport allows the server deadline and forwards an optional can
   expect(form.get('jobDescription')).toBe('React')
   expect(form.get('analysisMode')).toBe('local')
   expect(options.signal).toBe(controller.signal)
+  await analyzeResume(file, '', 'ai_assisted')
+  expect(post.mock.calls[1][1].get('analysisMode')).toBe('ai_assisted')
+  await analyzeResume(file)
+  expect(post.mock.calls[2][1].get('analysisMode')).toBe('local')
 })

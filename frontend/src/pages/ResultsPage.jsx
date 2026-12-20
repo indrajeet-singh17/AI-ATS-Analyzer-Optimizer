@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation, useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import ScoreOverview from '../components/results/ScoreOverview';
 import SectionScores from '../components/results/SectionScores';
 import KeywordAnalysis from '../components/results/KeywordAnalysis';
@@ -9,12 +9,11 @@ import BulletPointsRewrite from '../components/results/BulletPointsRewrite';
 import FinalRecommendation from '../components/results/FinalRecommendation';
 import { ArrowLeft } from 'lucide-react';
 
-export default function ResultsPage({ analysisResult }) {
-  const location = useLocation();
+export default function ResultsPage({ analysisResult, onReset }) {
   const navigate = useNavigate();
 
-  // Extract analysis data from route state or props
-  const data = location.state?.data || analysisResult;
+  // Keep the active result in React memory, outside browser history state.
+  const data = analysisResult;
 
   // If no session analysis exists, redirect user back to /upload (PRD Section 18)
   if (!data) {
@@ -22,7 +21,8 @@ export default function ResultsPage({ analysisResult }) {
   }
 
   const handleReset = () => {
-    navigate('/upload');
+    onReset?.();
+    navigate('/upload', { replace: true });
   };
   const versioned = data.meta?.schemaVersion === '2.0';
   const mode = data.meta?.analysisMode;

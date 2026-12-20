@@ -1,5 +1,6 @@
 import React from 'react';
-import { Github, Heart, ShieldCheck, Zap } from 'lucide-react';
+import { Github, ShieldCheck, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Footer() {
   return (
@@ -12,7 +13,8 @@ export default function Footer() {
 
         <div className="flex items-center space-x-6 text-xs text-gray-500">
           <span className="flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> No Data Stored
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <Link to="/privacy" className="hover:text-white underline">Privacy and data processing</Link>
           </span>
           <span>•</span>
           <span>Powered by OpenRouter & OpenAI SDK</span>

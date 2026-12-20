@@ -6,7 +6,7 @@ const { parseAndValidateAIResponse, validateCalculatedScores } = require('../uti
 const env = require('../config/env');
 const AnalysisError = require('../errors/AnalysisError');
 const { extractResumeProfile } = require('./resumeExtraction.service');
-const { sourceReferences } = require('../utils/sourceReferences');
+const { prepareProviderContent } = require('./privacy.service');
 const { runModelFallback } = require('./modelFallback.service');
 
 /**
@@ -25,12 +25,14 @@ async function analyzeResumeText(resumeText, jobDescription = '', calculatedScor
 
   const scores = validateCalculatedScores(calculatedScores);
   const profile = resumeProfile || extractResumeProfile({ text: resumeText, warnings: [] });
-  const sources = sourceReferences(profile);
-  const userPrompt = buildUserPrompt(resumeText, jobDescription, [...sources.values()]);
+  const { resumeText: providerText, jobDescription: providerJob, sources } = prepareProviderContent(profile, jobDescription);
+  if (!sources.size) throw new AnalysisError('AI_RESPONSE_INVALID');
+  const userPrompt = buildUserPrompt(providerText, providerJob, [...sources.values()]);
   return runModelFallback({
     models: options.models || env.OPENROUTER_MODELS || MODEL_PRIORITY_LIST,
     runtime: options.runtime || getAiRuntime(env),
     parentDeadline: options.deadline,
+    requestId: options.requestId,
     requestModel: (model, timeout, signal) => callOpenRouterModel(model, SYSTEM_PROMPT, userPrompt, timeout, signal),
     validate: raw => parseAndValidateAIResponse(raw, scores, profile, sources)
   });

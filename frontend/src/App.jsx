@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import LandingPage from './pages/LandingPage';
 import UploadPage from './pages/UploadPage';
 import ResultsPage from './pages/ResultsPage';
+import PrivacyPage from './pages/PrivacyPage';
 
 export default function App() {
   const [analysisResult, setAnalysisResult] = useState(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (pathname === '/upload') setAnalysisResult(null);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-background text-gray-100 relative overflow-x-hidden">
@@ -21,7 +27,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/upload" element={<UploadPage setAnalysisResult={setAnalysisResult} />} />
-            <Route path="/results" element={<ResultsPage analysisResult={analysisResult} />} />
+            <Route path="/results" element={<ResultsPage analysisResult={analysisResult} onReset={() => setAnalysisResult(null)} />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
           </Routes>
         </main>
       </div>

@@ -1,9 +1,14 @@
 # Analysis API schema 2.0
 
 POST /api/resume/analyze accepts the existing multipart resume and optional
-jobDescription fields. The optional analysisMode field accepts ai_assisted (default)
-or local. Unknown or repeated fields are rejected. Local mode makes no OpenRouter
+jobDescription fields. The optional analysisMode field accepts ai_assisted (legacy default)
+or local. Browser requests explicitly select a mode and default to local.
+Unknown or repeated fields are rejected. Local mode makes no OpenRouter
 request and requires at least one calculated score.
+
+AI-assisted mode uses best-effort contact filtering before sending text and source
+references externally. See [data processing](data-processing.md). Scoring continues
+to use original local evidence and the response schema remains unchanged.
 
 A valid HTTP 200 response has success true, data and meta, including:
 

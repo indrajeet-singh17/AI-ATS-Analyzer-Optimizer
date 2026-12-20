@@ -9,7 +9,7 @@ const steps = [
   "Generating actionable bullet rewrites & recommendations..."
 ];
 
-export default function Loader({ isVisible }) {
+export default function Loader({ isVisible, analysisMode = 'ai_assisted' }) {
   const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function Loader({ isVisible }) {
             <Sparkles className="w-4 h-4 text-purple-400" />
           </h3>
           <p className="text-sm text-blue-300/90 font-medium min-h-[40px] flex items-center justify-center">
-            {steps[currentStep]}
+            {analysisMode === 'local' ? 'Processing on our server without external AI...' : steps[currentStep]}
           </p>
         </div>
 
@@ -66,7 +66,7 @@ export default function Loader({ isVisible }) {
 
         <p className="text-xs text-gray-500 pt-2 flex items-center justify-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          No data is saved or stored on our servers.
+          {analysisMode === 'local' ? 'External AI disabled' : 'External AI coaching permitted'}
         </p>
       </div>
     </div>

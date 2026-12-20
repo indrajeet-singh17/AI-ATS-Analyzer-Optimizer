@@ -12,17 +12,17 @@ async function analyzeResume(req, res, next) {
 
     // 1. Extract raw text from resume buffer (PDF or DOCX)
     req.analysisDeadline?.check();
-    const document = await parseDocument(file.buffer, req.document.format, { signal: req.analysisDeadline?.signal });
+    const document = await parseDocument(file.buffer, req.document.format, { signal: req.analysisDeadline?.signal, requestId: req.id });
     if (res.destroyed) return;
     req.analysisDeadline?.check();
     const analysis = await analyzeDocument(document, {
       jobDescription, analysisMode: req.body.analysisMode,
-      deadline: req.analysisDeadline, runtime: req.aiRuntime, models: req.aiModels
+      deadline: req.analysisDeadline, runtime: req.aiRuntime, models: req.aiModels, requestId: req.id
     });
     if (res.destroyed) return;
     const processingTimeMs = Date.now() - startTime;
     const response = buildAnalysisResponse({ ...analysis, processingTimeMs });
-    logger.info(`Resume analysis completed in ${processingTimeMs}ms [${analysis.mode}]`);
+    logger.info('Resume analysis completed', { requestId: req.id, format: document.format, byteSize: file.size, processingTimeMs, mode: analysis.mode });
     res.status(200).json(response);
 
   } catch (error) {

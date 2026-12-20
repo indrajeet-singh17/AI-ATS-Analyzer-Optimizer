@@ -6,7 +6,7 @@ const { analyzeResumeText } = require('./ai.service');
 const AnalysisError = require('../errors/AnalysisError');
 const AppError = require('../errors/AppError');
 
-async function analyzeDocument(document, { jobDescription = '', analysisMode = 'ai_assisted', deadline, runtime, models } = {}) {
+async function analyzeDocument(document, { jobDescription = '', analysisMode = 'ai_assisted', deadline, runtime, models, requestId } = {}) {
   const profile = extractResumeProfile(document);
   const job = extractJobProfile(jobDescription);
   const comparison = matchJobRequirements(profile, job);
@@ -22,7 +22,7 @@ async function analyzeDocument(document, { jobDescription = '', analysisMode = '
     if (!hasLocalResults) throw new AppError('INSUFFICIENT_ANALYSIS');
   } else {
     try {
-      const result = await analyzeResumeText(profile.sourceText, jobDescription, legacyScores(scoring), profile, { deadline, runtime, models });
+      const result = await analyzeResumeText(profile.sourceText, jobDescription, legacyScores(scoring), profile, { deadline, runtime, models, requestId });
       coaching = result.data;
       modelUsed = result.modelUsed;
       warnings.push(...result.warnings);

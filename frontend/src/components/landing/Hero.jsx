@@ -23,7 +23,7 @@ export default function Hero() {
 
           {/* Subtitle */}
           <p className="text-lg sm:text-xl text-gray-300 font-normal leading-relaxed">
-            Upload your resume and get an instant AI-powered breakdown: ATS match score, missing keywords, section analysis, and copyable rewritten bullet points.
+            Get calculated resume quality and job match scores, keyword findings, and optional AI coaching with verified bullet rewrites.
           </p>
 
           {/* Privacy Note */}
@@ -33,7 +33,7 @@ export default function Hero() {
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <Zap className="w-4 h-4 text-amber-400" /> 100% Stateless & Private
+              <Zap className="w-4 h-4 text-amber-400" /> Local-only mode available
             </span>
           </div>
 

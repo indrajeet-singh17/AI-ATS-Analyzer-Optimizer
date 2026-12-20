@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import ResultsPage from '../pages/ResultsPage'
-import UploadPage from '../pages/UploadPage'
+import AnalysisRoutes from './AnalysisRoutes'
 import { analyzeResume } from '../services/api'
 import { adaptAnalysisResponse } from '../adapters/analysisResponse'
 import { response, routerOptions } from './fixtures'
@@ -115,10 +115,7 @@ test('upload navigates to partial analysis and malformed response stays retryabl
   analyzeResume.mockResolvedValueOnce(malformed).mockResolvedValueOnce(versioned())
   const { container } = render(
     <MemoryRouter initialEntries={['/upload']} future={routerOptions}>
-      <Routes>
-        <Route path="/upload" element={<UploadPage setAnalysisResult={save} />} />
-        <Route path="/results" element={<ResultsPage />} />
-      </Routes>
+      <AnalysisRoutes onSave={save} />
     </MemoryRouter>
   )
   await user.upload(container.querySelector('input[type=file]'), new File(['fixture'], 'resume.pdf', { type: 'application/pdf' }))

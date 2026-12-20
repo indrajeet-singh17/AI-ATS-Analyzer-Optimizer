@@ -11,7 +11,7 @@ function publicFailure(error) {
   return failure.category === 'cancelled' ? failure : new AnalysisError(failure.analysisCode);
 }
 
-async function runModelFallback({ models, runtime, parentDeadline, requestModel, validate }) {
+async function runModelFallback({ models, runtime, parentDeadline, requestId, requestModel, validate }) {
   const total = createDeadline(Math.min(runtime.totalTimeoutMs, parentDeadline?.remainingMs() ?? Infinity), {
     parentSignal: parentDeadline?.signal, reason: new ProviderError('timeout')
   });
@@ -41,7 +41,7 @@ async function runModelFallback({ models, runtime, parentDeadline, requestModel,
           } catch (error) {
             total.check();
             lastFailure = classifyProviderError(modelDeadline.signal.aborted ? modelDeadline.signal.reason : error);
-            logger.warn('Provider attempt failed', { model, attempt: attempt + 1, category: lastFailure.category });
+            logger.warn('Provider attempt failed', { requestId, model, attempt: attempt + 1, category: lastFailure.category });
             if (lastFailure.terminal) throw lastFailure;
             const delay = lastFailure.retryAfterMs ?? runtime.retryDelayMs * (attempt + 1);
             if (lastFailure.category === 'rate_limit' || lastFailure.retryAfterMs !== null) {

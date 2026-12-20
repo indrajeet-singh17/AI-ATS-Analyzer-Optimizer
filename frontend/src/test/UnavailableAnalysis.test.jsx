@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import ResultsPage from '../pages/ResultsPage'
-import UploadPage from '../pages/UploadPage'
+import AnalysisRoutes from './AnalysisRoutes'
 import { analyzeResume } from '../services/api'
 import { response, routerOptions } from './fixtures'
 
@@ -38,10 +38,7 @@ test.each([
     .mockResolvedValueOnce(response)
   const { container } = render(
     <MemoryRouter initialEntries={['/upload']} future={routerOptions}>
-      <Routes>
-        <Route path="/upload" element={<UploadPage />} />
-        <Route path="/results" element={<ResultsPage />} />
-      </Routes>
+      <AnalysisRoutes />
     </MemoryRouter>
   )
   const file = new File(['fixture'], 'resume.pdf', { type: 'application/pdf' })
@@ -52,5 +49,5 @@ test.each([
   await user.click(screen.getByRole('button', { name: 'Try Again' }))
   expect(await screen.findByText('Analysis Complete')).toBeVisible()
   expect(analyzeResume).toHaveBeenCalledTimes(2)
-  expect(analyzeResume).toHaveBeenLastCalledWith(file, '')
+  expect(analyzeResume).toHaveBeenLastCalledWith(file, '', 'local')
 })

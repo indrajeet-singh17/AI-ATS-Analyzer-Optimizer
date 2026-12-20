@@ -6,13 +6,13 @@ const steps = [
     step: '01',
     icon: UploadCloud,
     title: 'Upload Your Resume',
-    description: 'Drag and drop your PDF or DOCX resume. We parse your file instantly in memory — zero disk storage.'
+    description: 'Choose a PDF or DOCX resume. Our server extracts text in memory without an application file archive.'
   },
   {
     step: '02',
     icon: FileCode,
     title: 'Paste Job Description (Optional)',
-    description: 'Add a target job description for customized keyword matching, or let our AI infer your optimal role automatically.'
+    description: 'Add a target job description for job-specific matching, then choose whether to allow external AI coaching.'
   },
   {
     step: '03',

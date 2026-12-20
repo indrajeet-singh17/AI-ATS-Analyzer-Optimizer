@@ -20,6 +20,7 @@ function receiveResume(req, res, next) {
 module.exports = function resumeRoutes(env) {
   const router = express.Router();
   router.post('/analyze',
+    (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); },
     limit(env.ANALYSIS_WINDOW_MS, env.ANALYSIS_MAX_REQUESTS),
     capacity(env.ANALYSIS_MAX_CONCURRENT),
     receiveResume,

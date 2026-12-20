@@ -4,7 +4,7 @@ A high-performance, stateless web application that analyzes PDF/DOCX resumes aga
 
 ## 🚀 Key Features
 
-- ⚡ **Zero Auth & Stateless**: Single-session tool (`Upload` → `Analyze` → `Results`). No database, no user accounts, zero data persistence.
+- ⚡ **Single-session analysis**: No user accounts or application resume database. Local-only analysis is the browser default, with optional external AI coaching.
 - 🎯 **ATS Scoring & Section Breakdown**: Circular score gauge and animated horizontal progress bars across 6 key metrics (Skills, Projects, Experience, Education, Keywords, Formatting).
 - 🔑 **Keyword Analysis**: Visual breakdown of matched, missing, and recommended keywords.
 - 💡 **Actionable Suggestions**: Specific feedback categorized by **What**, **Why**, and **How**.
@@ -73,8 +73,19 @@ The versioned API returns independent Resume Quality and Job Match scores and
 calculation breakdowns. AI coaching is optional to the verified scoring result.
 If a provider fails and at least one local score is available, the API returns a
 partial analysis with clear warnings. API clients may request local-only analysis
-by setting `analysisMode=local` in the multipart form. See the
+by setting `analysisMode=local` in the multipart form. The browser sends the
+selected mode explicitly; legacy requests that omit it remain AI-assisted. See the
 [version 2 contract](docs/api-contract-v2.md).
+
+## Privacy and data handling
+
+Local-only analysis runs on the application server and skips OpenRouter.
+With external coaching enabled, filtered resume text, selected source excerpts
+and filtered job description text may be sent to OpenRouter and model providers.
+Contact filtering is best effort. The application keeps active results in browser
+memory, clears them on a new upload, and emits only allowlisted operational logs.
+Provider handling and retention are subject to their own policies and settings.
+See [data processing](docs/data-processing.md) for details and limitations.
 
 ## Backend configuration
 

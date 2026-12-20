@@ -14,7 +14,7 @@ function publicError(err) {
 }
 
 module.exports = function errorHandler(err, req, res, next) {
-  if (res.headersSent) return next(err);
+  if (res.headersSent) return next(new Error('Response could not be completed'));
   const { statusCode, code, message } = publicError(err);
   logger.requestFailure(req.id, statusCode, code);
   res.status(statusCode).json({

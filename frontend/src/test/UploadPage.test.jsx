@@ -1,9 +1,8 @@
 import { expect, test, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import UploadPage from '../pages/UploadPage'
-import ResultsPage from '../pages/ResultsPage'
+import { MemoryRouter } from 'react-router-dom'
+import AnalysisRoutes from './AnalysisRoutes'
 import { analyzeResume } from '../services/api'
 import { response, routerOptions } from './fixtures'
 
@@ -14,10 +13,7 @@ function setup() {
   const save = vi.fn()
   const { container } = render(
     <MemoryRouter initialEntries={['/upload']} future={routerOptions}>
-      <Routes>
-        <Route path="/upload" element={<UploadPage setAnalysisResult={save} />} />
-        <Route path="/results" element={<ResultsPage />} />
-      </Routes>
+      <AnalysisRoutes onSave={save} />
     </MemoryRouter>
   )
   return {
@@ -37,7 +33,7 @@ test('form initially disables analysis and rejects invalid selections', async ()
   expect(analyzeResume).not.toHaveBeenCalled()
 })
 
-test('valid selection and JD are submitted and route state renders the result', async () => {
+test('valid selection and JD are submitted and active memory renders the result', async () => {
   const { user, save, input, button, file } = setup()
   analyzeResume.mockResolvedValueOnce(response)
   await user.upload(input, file)
@@ -47,7 +43,7 @@ test('valid selection and JD are submitted and route state renders the result', 
   await user.type(jd, 'Reporting analyst')
   expect(jd).toHaveValue('Reporting analyst')
   await user.click(button)
-  expect(analyzeResume).toHaveBeenCalledWith(file, 'Reporting analyst')
+  expect(analyzeResume).toHaveBeenCalledWith(file, 'Reporting analyst', 'local')
   expect(save).toHaveBeenCalledWith({ ...response.data, meta: response.meta })
   expect(await screen.findByText('Analysis Complete')).toBeVisible()
 })

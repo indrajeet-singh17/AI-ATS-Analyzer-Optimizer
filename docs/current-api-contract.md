@@ -1,4 +1,4 @@
-# API contract after Phase 10
+# API contract after Phase 12
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -15,13 +15,13 @@ HTTP 200 JSON includes `status` ("ok"), `service` ("AI Resume Analyzer API") and
 ## POST /api/resume/analyze
 
 Send multipart/form-data. The browser uses the configured VITE_API_URL or a relative URL
-and waits up to 120 seconds.
+and waits up to 90 seconds. Analysis responses specify Cache-Control: no-store.
 
 | Field | Behavior |
 | --- | --- |
 | resume | One nonempty PDF or DOCX up to 5 MiB. Extension and detected content must agree. Specific MIME types must match. Generic application/octet-stream is allowed after verification. |
 | jobDescription | Optional single string. Trimmed before checking the 5,000 UTF-16 code unit limit. Defaults to an empty string. |
-| analysisMode | Optional `ai_assisted` (default) or `local`. Local mode skips the external provider. |
+| analysisMode | Optional `ai_assisted` (legacy default) or `local`. Local mode skips the external provider. The browser defaults to local and explicitly sends the selected mode. |
 
 Unknown text fields, repeated descriptions and non-multipart requests are rejected.
 
@@ -30,8 +30,10 @@ Fewer than 50 cleaned characters results in 422. Legacy DOC requires conversion.
 
 The backend constructs a validated internal resume profile from the normalized
 document before AI analysis. Evidence offsets refer to the normalized UTF-16 text.
-The profile is kept in request memory. AI receives the same normalized text and
-job description as before. The public response has no new profile or contact fields.
+The profile is kept in request memory. AI-assisted mode sends filtered resume
+and job description text with eligible source references. Recognizable contact
+details are omitted on a best-effort basis. The public response has no new profile
+or contact fields. See [data processing](data-processing.md).
 
 ### Success
 
@@ -78,8 +80,9 @@ score is available, the API returns HTTP 200 with mode partial and a provider wa
 If neither score is available, the prior provider error status is preserved. Local mode
 requires at least one available score.
 
-UploadPage merges meta into the data object, saves it to React state and passes it in
-router state. ResultsPage prefers router state and redirects to /upload when both are absent.
+UploadPage merges meta into the data object and saves it only to React state.
+ResultsPage reads that active state and redirects to /upload when it is absent.
+Starting a new upload clears the active result.
 
 ### Errors
 

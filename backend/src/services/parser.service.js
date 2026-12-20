@@ -7,7 +7,7 @@ const logger = require('../utils/logger');
 
 async function parseDocument(buffer, format, options = {}) {
   if (!['pdf', 'docx'].includes(format)) throw new AppError('UNSUPPORTED_FILE_TYPE');
-  const { signal, ...limitOptions } = options;
+  const { signal, requestId, ...limitOptions } = options;
   signal?.throwIfAborted();
   const limits = { ...extraction, ...limitOptions };
   const worker = fork(require.resolve('../parsers/extraction.worker'), [], {
@@ -34,7 +34,7 @@ async function parseDocument(buffer, format, options = {}) {
     if (result.error) throw new AppError(result.error);
     const parsed = schema.safeParse(result.document);
     if (!parsed.success) throw new AppError('PARSE_FAILED');
-    logger.extraction(parsed.data);
+    logger.extraction({ format: parsed.data.format, metadata: parsed.data.metadata, warnings: parsed.data.warnings }, { requestId, byteSize: buffer.length });
     return parsed.data;
   } finally {
     clearTimeout(timer);

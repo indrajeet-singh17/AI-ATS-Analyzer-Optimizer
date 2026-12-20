@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import UploadBox from '../components/upload/UploadBox';
 import JobDescriptionInput from '../components/upload/JobDescriptionInput';
@@ -6,15 +6,23 @@ import Loader from '../components/common/Loader';
 import Toast from '../components/common/Toast';
 import { analyzeResume } from '../services/api';
 import { adaptAnalysisResponse } from '../adapters/analysisResponse';
-import { Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import PrivacyNotice from '../components/upload/PrivacyNotice';
 
 export default function UploadPage({ setAnalysisResult }) {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [jobDescription, setJobDescription] = useState('');
+  const [analysisMode, setAnalysisMode] = useState('local');
   const [fileError, setFileError] = useState('');
   const [apiError, setApiError] = useState('');
   const [loading, setLoading] = useState(false);
+  const active = useRef(true);
+
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
 
   const handleAnalyze = async () => {
     if (!file) {
@@ -27,7 +35,8 @@ export default function UploadPage({ setAnalysisResult }) {
     setLoading(true);
 
     try {
-      const response = await analyzeResume(file, jobDescription);
+      const response = await analyzeResume(file, jobDescription, analysisMode);
+      if (!active.current) return;
 
       if (response && response.success && response.data) {
         const fullData = adaptAnalysisResponse(response);
@@ -36,12 +45,13 @@ export default function UploadPage({ setAnalysisResult }) {
           setAnalysisResult(fullData);
         }
 
-        navigate('/results', { state: { data: fullData } });
+        navigate('/results');
       } else {
         const msg = response?.error?.message || 'Failed to complete analysis. Please try again.';
         setApiError(msg);
       }
     } catch (err) {
+      if (!active.current) return;
       let errorMsg = 'An unexpected error occurred. Please check your network connection and try again.';
       
       if (err.response && err.response.data && err.response.data.error) {
@@ -52,13 +62,13 @@ export default function UploadPage({ setAnalysisResult }) {
 
       setApiError(errorMsg);
     } finally {
-      setLoading(false);
+      if (active.current) setLoading(false);
     }
   };
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 relative">
-      <Loader isVisible={loading} />
+      <Loader isVisible={loading} analysisMode={analysisMode} />
       
       <Toast
         message={apiError}
@@ -100,6 +110,8 @@ export default function UploadPage({ setAnalysisResult }) {
         </div>
       </div>
 
+      <PrivacyNotice mode={analysisMode} onChange={setAnalysisMode} disabled={loading} />
+
       {/* Action CTA */}
       <div className="text-center space-y-4">
         <button
@@ -117,10 +129,6 @@ export default function UploadPage({ setAnalysisResult }) {
           <ArrowRight className="w-5 h-5 opacity-80" />
         </button>
 
-        <p className="text-xs text-gray-500 flex items-center justify-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          Stateless execution: files are parsed in memory and discarded instantly.
-        </p>
       </div>
     </div>
   );

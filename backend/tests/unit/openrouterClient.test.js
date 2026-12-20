@@ -14,9 +14,11 @@ require.cache[require.resolve('../../src/config/env')] = {
   loaded: true,
   exports: { OPENROUTER_API_KEY: 'fixture-only', OPENROUTER_BASE_URL: 'https://example.invalid', FRONTEND_URL: 'http://localhost:5173' }
 };
+process.env.DEBUG = 'true';
 const { callOpenRouterModel } = require('../../src/services/openrouter.client');
 
 test('client disables SDK retries and forwards model deadline, signal and JSON mode', async () => {
+  assert.equal(process.env.DEBUG, 'false');
   const controller = new AbortController();
   create.mock.mockImplementation(async () => ({ choices: [{ message: { content: ' {} ' }, finish_reason: 'stop' }] }));
   assert.equal(await callOpenRouterModel('fixture-model', 'system', 'user', 1200, controller.signal), '{}');
@@ -27,6 +29,18 @@ test('client disables SDK retries and forwards model deadline, signal and JSON m
   assert.equal(options.signal, controller.signal);
   assert.deepEqual(body.provider, { allow_fallbacks: false, require_parameters: true });
   assert.deepEqual(body.response_format, { type: 'json_object' });
+});
+
+test('SDK diagnostics are classified without retaining raw provider payloads', async () => {
+  create.mock.mockImplementation(async () => {
+    throw Object.assign(new Error('private request containing fixture-only'), { status: 429, headers: { 'retry-after': '1', authorization: 'fixture-only' } });
+  });
+  await assert.rejects(callOpenRouterModel('m', 's', 'u', 100), error => {
+    assert.equal(error.category, 'rate_limit');
+    assert.equal(error.retryAfterMs, 1000);
+    assert.doesNotMatch(error.message + JSON.stringify(error), /private request|fixture-only|authorization/);
+    return true;
+  });
 });
 
 test('client rejects empty, truncated and embedded upstream failures', async () => {
