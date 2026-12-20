@@ -8,8 +8,9 @@ extraction.extractResumeProfile = doc => { observed = original(doc); return obse
 const { api, provider } = require('../helpers/testApp');
 const { word } = require('../fixtures/documents/multilingualFixtures');
 const valid = require('../fixtures/validAnalysis.json');
+const { mockCoaching } = require('../fixtures/validCoaching');
 test('verified upload constructs the internal profile before sending the unchanged text to mocked AI', async () => {
-  provider.mock.mockImplementation(async () => JSON.stringify(valid));
+  provider.mock.mockImplementation(mockCoaching);
   const { body } = await api.post('/api/resume/analyze').field('jobDescription','Analyst')
     .attach('resume', await word(['Name: José García','Skills: SQL, React.js','Experience','• Reduced reporting time by 35%.']), 'test.docx').expect(200);
   assert.equal(observed.contact.name.value, 'José García');

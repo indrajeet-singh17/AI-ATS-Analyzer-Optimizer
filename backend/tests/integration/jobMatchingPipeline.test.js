@@ -4,9 +4,10 @@ const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const { api, provider } = require('../helpers/testApp');
 const { word } = require('../fixtures/documents/multilingualFixtures');
 const valid = require('../fixtures/validAnalysis.json');
+const { mockCoaching } = require('../fixtures/validCoaching');
 
 test('upload route uses each actual JD, preserves AI contract and never exposes raw profile data', async () => {
-  provider.mock.mockImplementation(async () => JSON.stringify(valid));
+  provider.mock.mockImplementation(mockCoaching);
   const buffer = await word(['Name: José García','Skills: React, React.js, ReactJS, React, React, SQL','Experience','• Built React dashboards using SQL for reporting.']);
   for (const [jd, matched, missing, status] of [
     ['Required skills: React, SQL\nPreferred skills: Docker', ['React','SQL'], ['Docker'], 'available'],

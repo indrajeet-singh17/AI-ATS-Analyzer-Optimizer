@@ -26,6 +26,9 @@ export default function KeywordAnalysis({ matched, missing, recommended, compari
       </div>
 
       <div className="space-y-6">
+        {comparison?.skillStatus === 'absent' && matched.length === 0 && missing.length === 0 && (
+          <p className="text-xs text-gray-400">Job-specific keyword findings require a job description.</p>
+        )}
         {comparison?.skillStatus === 'available' && (
           <p className="text-xs text-gray-400">Unique job-description skill mentions. A missing keyword means it was not found in the resume. Mentions alone do not confirm proficiency.</p>
         )}

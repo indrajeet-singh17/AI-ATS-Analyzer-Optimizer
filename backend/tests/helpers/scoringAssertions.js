@@ -4,7 +4,14 @@ function assertScoredAnalysis(body, expected) {
   const { atsScore, sectionScores, resumeQualityScore, jobMatchScore, qualityBreakdown, jobMatchBreakdown,
     sectionBreakdowns, keywordEvidence, deterministicFeedback, ...coaching } = body.data;
   const { atsScore: ignoredOverall, sectionScores: ignoredSections, ...expectedCoaching } = expected;
-  assert.deepEqual(coaching, expectedCoaching);
+  // Coaching is now generated from validated source IDs, so literal legacy mock
+  // narrative must never be returned. Preserve the deterministic keyword contract.
+  assert.ok(coaching.resumeSummary || coaching.finalRecommendation);
+  assert.ok(Array.isArray(coaching.grammarSuggestions));
+  assert.deepEqual(coaching.improvedBulletPoints, []);
+  for (const key of ['matchedKeywords', 'missingKeywords', 'recommendedKeywords']) {
+    assert.deepEqual(coaching[key], body.meta.jobDescriptionProvided ? expectedCoaching[key] : []);
+  }
   assert.deepEqual(Object.keys(sectionScores).sort(), Object.keys(ignoredSections).sort());
   for (const score of [atsScore, ...Object.values(sectionScores)]) {
     assert.ok(score === null || Number.isInteger(score) && score >= 0 && score <= 100);

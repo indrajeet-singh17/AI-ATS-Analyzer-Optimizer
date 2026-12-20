@@ -4,13 +4,24 @@ import { Sparkles, Copy, Check, ArrowRight } from 'lucide-react';
 export default function BulletPointsRewrite({ bulletPoints = [] }) {
   const [copiedIndex, setCopiedIndex] = useState(null);
 
-  const handleCopy = (text, index) => {
-    navigator.clipboard.writeText(text);
+  const verified = Array.isArray(bulletPoints) ? bulletPoints.filter(item =>
+    item?.verificationStatus === 'verified' && typeof item.sourceId === 'string' && /^line-\d{1,4}$/.test(item.sourceId) &&
+    typeof item.original === 'string' && item.original.trim() &&
+    typeof item.improved === 'string' && item.improved.trim() &&
+    Array.isArray(item.metricSuggestions) && item.metricSuggestions.every(question => typeof question === 'string')) : [];
+
+  const handleCopy = async (item, index) => {
+    if (!verified.includes(item)) return;
+    try {
+      await navigator.clipboard.writeText(item.improved);
+    } catch {
+      return;
+    }
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2500);
   };
 
-  if (!bulletPoints || bulletPoints.length === 0) return null;
+  if (!verified.length) return null;
 
   return (
     <div className="glass-card p-6 sm:p-8 rounded-3xl border border-white/10 space-y-6">
@@ -19,11 +30,11 @@ export default function BulletPointsRewrite({ bulletPoints = [] }) {
           <Sparkles className="w-5 h-5 text-blue-400" />
           <span>AI-Rewritten Experience Bullet Points</span>
         </h3>
-        <span className="text-xs text-gray-400 font-mono">Metric-Driven & Action Verb Focused</span>
+        <span className="text-xs text-gray-400 font-mono">Source-verified rewrites</span>
       </div>
 
       <div className="space-y-4">
-        {bulletPoints.map((item, idx) => (
+        {verified.map((item, idx) => (
           <div
             key={idx}
             className="glass-card p-5 rounded-2xl bg-white/5 border border-white/10 space-y-4 hover:border-blue-500/30 transition-all"
@@ -40,10 +51,10 @@ export default function BulletPointsRewrite({ bulletPoints = [] }) {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-emerald-400" />
-                    AI-Optimized Bullet
+                    Verified Rewrite
                   </span>
                   <button
-                    onClick={() => handleCopy(item.improved, idx)}
+                    onClick={() => handleCopy(item, idx)}
                     className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition-colors"
                   >
                     {copiedIndex === idx ? (
@@ -62,6 +73,15 @@ export default function BulletPointsRewrite({ bulletPoints = [] }) {
                 <p className="text-sm text-white font-medium leading-relaxed pr-12">{item.improved}</p>
               </div>
             </div>
+            {Array.isArray(item.metricSuggestions) && item.metricSuggestions.length > 0 && (
+              <div className="text-sm text-gray-300 space-y-1">
+                <p className="font-semibold">Optional questions for genuine metrics</p>
+                <ul className="list-disc pl-5">
+                  {item.metricSuggestions.map((question, index) => <li key={index}>{question}</li>)}
+                </ul>
+              </div>
+            )}
+            <p className="text-xs text-gray-400">Check that the wording accurately reflects your own work before using it.</p>
           </div>
         ))}
       </div>

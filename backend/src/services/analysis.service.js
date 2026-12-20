@@ -21,9 +21,10 @@ async function analyzeDocument(document, { jobDescription = '', analysisMode = '
     if (!hasLocalResults) throw new AppError('INSUFFICIENT_ANALYSIS');
   } else {
     try {
-      const result = await analyzeResumeText(profile.sourceText, jobDescription, legacyScores(scoring));
+      const result = await analyzeResumeText(profile.sourceText, jobDescription, legacyScores(scoring), profile);
       coaching = result.data;
       modelUsed = result.modelUsed;
+      warnings.push(...result.warnings);
       mode = 'complete';
     } catch (error) {
       // Only recognized provider failures permit partial success.

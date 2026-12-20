@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const { client, provider } = require('../helpers/testApp');
 const { docx } = require('../fixtures/resumeSamples');
-const valid = JSON.stringify(require('../fixtures/validAnalysis.json'));
+const { mockCoaching } = require('../fixtures/validCoaching');
 const endpoint = '/api/resume/analyze';
 const upload = api => api.post(endpoint).attach('resume', docx, 'fixture.docx');
 
@@ -38,7 +38,9 @@ test('busy requests skip the provider and slots recover after success and errors
   const started = Promise.withResolvers();
   const pending = Promise.withResolvers();
   provider.mock.resetCalls();
-  provider.mock.mockImplementation(() => {
+  let valid;
+  provider.mock.mockImplementation(async (...args) => {
+    valid = await mockCoaching(...args);
     started.resolve();
     return pending.promise;
   });
@@ -58,7 +60,7 @@ test('busy requests skip the provider and slots recover after success and errors
     assert.equal(res.body.meta.analysisMode, 'partial');
     assert.ok(res.body.meta.warnings.some(warning => warning.code === 'AI_SERVICE_UNAVAILABLE'));
   });
-  provider.mock.mockImplementation(async () => valid);
+  provider.mock.mockImplementation(mockCoaching);
   await upload(api).expect(200);
 });
 

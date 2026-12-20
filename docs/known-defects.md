@@ -1,4 +1,4 @@
-# Known limitations after Phase 9
+# Known limitations after Phase 10
 
 The original Unicode-loss characterization now verifies preservation. Tests exercise
 the original padded PDF and a compact equivalent, WinAnsi PDF characters, multilingual
@@ -41,7 +41,12 @@ unavailable data from zero and empty findings.
   the API. The browser upload UI continues to request AI-assisted analysis until
   the privacy and processing-preference work.
 - Numerical scoring uses initial deterministic evidence-based weights. Calibration
-  with representative resumes remains necessary. AI rewrites lack source verification.
+  with representative resumes remains necessary. Rewrites are conservatively verified
+  against actual source lines. Only a small set of equivalent opening verbs and
+  sentence-period edits is accepted. Broader paraphrases may be omitted. Source
+  selections establish what the resume says, but cannot verify real-world claims.
+  The bounded source list and pattern-based instruction filtering can omit useful
+  evidence. Recommendations are conditional and constrained to supported categories.
 - Browser tests cover page behavior in jsdom. They do not test deployed routing, Axios
   transport, visual layout or a live browser-to-server session.
 - Extraction logs contain counts and warning codes. Broader provider logging and privacy review remain separate work.

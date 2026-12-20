@@ -5,6 +5,7 @@ const { word } = require('../fixtures/documents/multilingualFixtures');
 const { makePdf } = require('../fixtures/resumeSamples');
 const { technical } = require('../fixtures/resumeProfiles');
 const valid = require('../fixtures/validAnalysis.json');
+const { mockCoaching } = require('../fixtures/validCoaching');
 const { analysisResponseSchema } = require('../../src/schemas/analysisResponse.schema');
 
 const api = client({ ANALYSIS_MAX_REQUESTS: 50 });
@@ -18,7 +19,7 @@ const upload = (buffer, description, mode) => {
 
 test('complete, partial and local modes preserve identical verified scores and comparisons', async () => {
   const buffer = await word(technical.split('\n'));
-  provider.mock.mockImplementation(async () => JSON.stringify(valid));
+  provider.mock.mockImplementation(mockCoaching);
   const complete = (await upload(buffer, jd).expect(200)).body;
   provider.mock.mockImplementation(async () => { throw new Error('secret upstream diagnostic'); });
   const partial = (await upload(buffer, jd).expect(200)).body;

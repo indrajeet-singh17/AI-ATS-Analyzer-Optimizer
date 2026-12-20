@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const { api, provider } = require('../helpers/testApp');
 const valid = require('../fixtures/validAnalysis.json');
+const { mockCoaching } = require('../fixtures/validCoaching');
 const { accounting } = require('../fixtures/jobDescriptions');
 const { docx, makePdf, text } = require('../fixtures/resumeSamples');
 const { MODEL_PRIORITY_LIST } = require('../../src/config/aiModels.config');
@@ -10,7 +11,7 @@ const { MODEL_PRIORITY_LIST } = require('../../src/config/aiModels.config');
 for (const [filename, buffer] of [['sample.docx', docx], ['sample.pdf', makePdf()]]) {
   test(filename + ' passes extracted text and trimmed JD through the real route', async () => {
     provider.mock.resetCalls();
-    provider.mock.mockImplementation(async () => JSON.stringify(valid));
+    provider.mock.mockImplementation(mockCoaching);
     const { body } = await api.post('/api/resume/analyze')
       .field('jobDescription', '  ' + accounting + '  ')
       .attach('resume', buffer, filename).expect(200);

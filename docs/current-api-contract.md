@@ -1,4 +1,4 @@
-# API contract after Phase 9
+# API contract after Phase 10
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -48,7 +48,7 @@ is shared by the API and frontend tests. The normalized provider result has the 
 | strengths, weaknesses, matchedKeywords, missingKeywords, recommendedKeywords, skillsDetected, suggestedSkills, grammarSuggestions, formattingSuggestions, atsIssues | Arrays of strings |
 | sectionScores | Calculated integer scores or null for skills, projects, experience, education, keywords, formatting |
 | sectionWiseFeedback | Strings for summary, experience, education, skills, projects. |
-| improvedBulletPoints | Array of objects with original and improved strings |
+| improvedBulletPoints | Array of source-verified rewrites with sourceId, original, improved, verificationStatus and separate metricSuggestions |
 
 Metadata contains `modelUsed` (string or null), `processingTimeMs` (number) and `extractedLength`
 (normalized UTF-16 length). Extraction adds `format` (pdf or docx), `pageCount` (PDF
@@ -64,7 +64,8 @@ When a job description is supplied, the backend independently extracts requireme
 and compares them against the resume. The existing matched and missing keyword arrays
 contain unique assessable skill terms from that comparison. A missing term means
 no supported mention was detected. Recommendations in the keyword array are omitted
-for job-specific analysis. Other AI coaching fields retain their existing meaning.
+for job-specific analysis. Coaching fields use validated source selections and
+conditional advice. Unsupported factual rewrites are omitted.
 
 `meta.jobMatching` reports `status` and `skillStatus` (absent, insufficient or available),
 counts of matched, missing and unassessed requirements, and a boolean repetitionWarning.

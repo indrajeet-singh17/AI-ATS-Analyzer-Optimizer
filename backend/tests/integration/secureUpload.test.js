@@ -4,6 +4,7 @@ const { assertScoredAnalysis } = require('../helpers/scoringAssertions');
 const { docx, makePdf, renamed, generic } = require('../fixtures/documents/documentFixtures');
 const { client, provider } = require('../helpers/testApp');
 const valid = require('../fixtures/validAnalysis.json');
+const { mockCoaching } = require('../fixtures/validCoaching');
 const api = client({ ANALYSIS_MAX_REQUESTS: 50, ANALYSIS_MAX_CONCURRENT: 1 });
 const post = () => api.post('/api/resume/analyze');
 
@@ -38,7 +39,7 @@ test('multipart restrictions reject extra files, wrong field and excessive field
 
 test('rejections release capacity for valid uppercase files without a JD', async () => {
   provider.mock.resetCalls();
-  provider.mock.mockImplementation(async () => JSON.stringify(valid));
+  provider.mock.mockImplementation(mockCoaching);
   for (const [filename, buffer] of [['cv.PDF', makePdf()], ['cv.DOCX', docx]]) {
     const { body } = await post().attach('resume', buffer, { filename, contentType: generic }).expect(200);
     assertScoredAnalysis(body, valid);

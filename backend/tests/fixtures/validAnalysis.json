@@ -52,7 +52,10 @@
   "improvedBulletPoints": [
     {
       "original": "Reviewed reports.",
-      "improved": "Evaluated reports."
+      "improved": "Evaluated reports.",
+      "sourceId": "line-1",
+      "verificationStatus": "verified",
+      "metricSuggestions": []
     }
   ],
   "finalRecommendation": "Explain reporting scope."

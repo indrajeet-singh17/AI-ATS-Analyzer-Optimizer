@@ -82,7 +82,7 @@ export default function SuggestionsList({
                 </div>
               ))
             ) : (
-              <p className="text-sm text-gray-400 italic">No grammar issues detected.</p>
+              <p className="text-sm text-gray-400 italic">No verified grammar suggestions provided.</p>
             )}
           </div>
         )}
@@ -97,7 +97,7 @@ export default function SuggestionsList({
                 </div>
               ))
             ) : (
-              <p className="text-sm text-gray-400 italic">Formatting aligns with standard ATS guidelines.</p>
+              <p className="text-sm text-gray-400 italic">No verified visual formatting assessment is available.</p>
             )}
           </div>
         )}
@@ -112,7 +112,7 @@ export default function SuggestionsList({
                 </div>
               ))
             ) : (
-              <p className="text-sm text-emerald-400 font-medium">No critical ATS parsing blockers found!</p>
+              <p className="text-sm text-gray-400">No verified ATS issue suggestions provided.</p>
             )}
           </div>
         )}

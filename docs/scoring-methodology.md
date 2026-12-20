@@ -73,7 +73,7 @@ Null means unavailable and zero is an observed zero. The current response retain
 `meta.scoringVersion` and `meta.scoreBasis` so consumers can interpret the legacy
 score. The [version 2 contract](api-contract-v2.md) describes the response.
 
-AI provides coaching. Scores in model output are ignored; absent model scores are
-accepted when the remaining response passes the current coaching validation. The
+AI provides source-based coaching. The strict model response schema excludes score
+fields. Server-calculated scores are attached after coaching validation. The
 endpoint returns partial results on provider failure when a local score is available,
 and retains controlled errors when neither local score can be calculated.

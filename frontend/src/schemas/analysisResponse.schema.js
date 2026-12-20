@@ -28,7 +28,10 @@ function validCoaching(data, legacy) {
     textFields.every(key => field(key, nullableString)) &&
     field('sectionWiseFeedback', value => object(value) && Object.values(value).every(item => typeof item === 'string')) &&
     field('improvedBulletPoints', value => Array.isArray(value) && value.every(bp =>
-      object(bp) && typeof bp.original === 'string' && typeof bp.improved === 'string'));
+      object(bp) && typeof bp.original === 'string' && typeof bp.improved === 'string' &&
+      (bp.verificationStatus === undefined ||
+        typeof bp.sourceId === 'string' && /^line-\d{1,4}$/.test(bp.sourceId) &&
+        bp.verificationStatus === 'verified' && strings(bp.metricSuggestions))));
 }
 
 export function isValidAnalysisResponse(response) {

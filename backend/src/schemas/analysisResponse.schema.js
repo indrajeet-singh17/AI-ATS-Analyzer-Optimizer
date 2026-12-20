@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const { score } = require('./scoring.schema');
+const { verifiedRewriteSchema } = require('./bulletRewrite.schema');
 
 const count = z.number().int().nonnegative();
 const strings = z.array(z.string());
@@ -38,7 +39,7 @@ const data = z.object({
   recommendedKeywords: strings, skillsDetected: strings, suggestedSkills: strings,
   grammarSuggestions: strings, formattingSuggestions: strings, atsIssues: strings,
   sectionWiseFeedback: z.record(z.string()),
-  improvedBulletPoints: z.array(z.object({ original: z.string(), improved: z.string() }).strict()),
+  improvedBulletPoints: z.array(verifiedRewriteSchema),
   deterministicFeedback: strings,
   keywordEvidence: z.array(z.object({
     term: z.string().min(1), priority: z.enum(['required', 'preferred', 'unspecified']),

@@ -18,16 +18,22 @@ A valid HTTP 200 response has success true, data and meta, including:
   match status, evidence strength, source counts and resume section names.
 - data.deterministicFeedback, explanations based on the calculated evidence.
 - The legacy text, list and rewrite fields remain present for existing consumers.
+  A verified rewrite includes sourceId, original, improved, verificationStatus
+  ("verified") and metricSuggestions (separate questions, never included in the
+  copyable rewrite).
 
 Raw resume source text, original source offsets, internal contact details and
-raw source excerpts are omitted from the new breakdowns. Existing AI coaching
-fields continue to contain provider-generated text in complete mode.
+raw source excerpts are omitted from the breakdowns. Complete-mode coaching
+selects existing source evidence and bounded recommendation categories. The backend
+renders recommendations from fixed, conditional advice and the selected original
+text. Unsupported source references and unsafe rewrites are omitted, with a safe
+UNVERIFIED_COACHING_OMITTED warning when applicable.
 
 ## Processing status
 
 | meta.analysisMode | meta.aiStatus | Meaning |
 | --- | --- | --- |
-| complete | available | Valid AI coaching and calculated analysis returned |
+| complete | available | Source-validated AI coaching and calculated analysis returned |
 | partial | unavailable | Provider failed; at least one local score available |
 | local | not_requested | Local analysis requested; no provider call made |
 
