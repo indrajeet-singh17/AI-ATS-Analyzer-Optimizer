@@ -9,7 +9,7 @@ A high-performance, stateless web application that analyzes PDF/DOCX resumes aga
 - 🔑 **Keyword Analysis**: Visual breakdown of matched, missing, and recommended keywords.
 - 💡 **Actionable Suggestions**: Specific feedback categorized by **What**, **Why**, and **How**.
 - ✏️ **AI Bullet Rewrites**: Side-by-side original vs. improved bullet cards with copy-to-clipboard functionality.
-- 🛡️ **Resilient AI Engine**: Configurable sequential fallback across free & premium LLMs via OpenRouter and the official OpenAI SDK.
+- 🛡️ **Resilient AI Engine**: Bounded, configurable fallback across free OpenRouter models via the official OpenAI SDK.
 
 ## 🛠️ Tech Stack
 
@@ -83,6 +83,33 @@ configuration before listening. For production set NODE_ENV=production, FRONTEND
 to the exact frontend origin, and OPENROUTER_API_KEY to a non-placeholder backend secret.
 Startup validates presence and format, without contacting OpenRouter. Use only a trusted
 HTTPS endpoint for OPENROUTER_BASE_URL. Development and test can start without a key.
+
+### Provider reliability
+
+The default model order uses catalog-listed free JSON-capable text models:
+[Muse Ember](https://openrouter.ai/meta/muse-ember-1.1%3Afree),
+[Gemma 4 26B](https://openrouter.ai/google/gemma-4-26b-a4b-it%3Afree) and
+[Gemma 4 31B](https://openrouter.ai/google/gemma-4-31b-it%3Afree).
+OPENROUTER_MODELS accepts an ordered subset of these unique IDs. Model availability
+and account eligibility can change. Automated tests use mocked inference only.
+
+| Setting | Default | Scope |
+| --- | --- | --- |
+| ANALYSIS_DEADLINE_MS | 60000 | Verification through analysis, after multipart reception |
+| AI_TOTAL_TIMEOUT_MS | 40000 | All AI calls, validation and retry delays combined |
+| AI_MODEL_TIMEOUT_MS | 15000 | Each model, including its retries |
+| AI_MAX_RETRIES_PER_MODEL | 1 | Additional attempts on transient failures |
+| AI_RETRY_DELAY_MS | 250 | Initial delay when no Retry-After is supplied |
+
+The AI budget cannot exceed the overall budget, and the model budget cannot
+exceed the AI budget. SDK retries are disabled. Authentication, payment,
+authorization and oversized-context errors stop AI attempts. Missing models and
+invalid responses advance to the next model. Transient errors and rate limits
+may retry within budget. Retry-After is honored across model changes when it
+fits the remaining budget. The browser allows 90 seconds including transport.
+Closing the connection cancels local parsing or AI work, though remote processing
+may continue. Upload reception and synchronous CPU work cannot be preempted by
+the post-upload timer.
 
 ADDITIONAL_ORIGINS accepts comma-separated exact origins, without paths or wildcards.
 Development also allows localhost ports 5173 and 3000 over HTTP. Production sends HSTS.

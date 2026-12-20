@@ -11,7 +11,7 @@ function validateUploadRequest(req, res, next) {
 }
 
 async function verifyResume(req) {
-  req.document = await validateDocument(req.file);
+  req.document = await validateDocument(req.file, { signal: req.analysisDeadline?.signal });
 }
 
 module.exports = { validateUploadRequest, verifyResume };

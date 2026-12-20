@@ -44,15 +44,18 @@ function inspectXml(name, maxDepth) {
   };
 }
 
-module.exports = async function inspectDocx(buffer, limits = archive) {
+module.exports = async function inspectDocx(buffer, limits = archive, signal) {
   let zip;
   try {
+    signal?.throwIfAborted();
     zip = await fromBufferPromise(buffer, { strictFileNames: true, validateEntrySizes: true });
+    signal?.throwIfAborted();
     if (zip.entryCount > limits.entries) limit();
     const required = new Set([types, rels, document]);
     const seen = new Set();
     let total = 0;
     for await (const entry of zip.eachEntry()) {
+      signal?.throwIfAborted();
       const name = entry.fileName;
       const local = await zip.readLocalFileHeaderPromise(entry);
       if (!local.fileName.equals(entry.fileNameRaw) || seen.has(name) || entry.isEncrypted()
@@ -65,20 +68,29 @@ module.exports = async function inspectDocx(buffer, limits = archive) {
       // Stream every entry, including media. Do not rely solely on ZIP metadata.
       const xml = required.delete(name) ? inspectXml(name, limits.xmlDepth) : null;
       const stream = await zip.openReadStreamPromise(entry);
+      const abort = () => stream.destroy(signal.reason);
+      signal?.addEventListener('abort', abort, { once: true });
       let bytes = 0;
       let checksum = 0;
-      for await (const chunk of stream) {
-        bytes += chunk.length;
-        total += chunk.length;
-        if (bytes > limits.entryBytes || total > limits.totalBytes) limit();
-        checksum = crc32(chunk, checksum);
-        xml?.write(chunk);
+      try {
+        if (signal?.aborted) abort();
+        for await (const chunk of stream) {
+          signal?.throwIfAborted();
+          bytes += chunk.length;
+          total += chunk.length;
+          if (bytes > limits.entryBytes || total > limits.totalBytes) limit();
+          checksum = crc32(chunk, checksum);
+          xml?.write(chunk);
+        }
+      } finally {
+        signal?.removeEventListener('abort', abort);
       }
       if (bytes !== entry.uncompressedSize || checksum !== entry.crc32) invalid();
       xml?.finish();
     }
     if (required.size) invalid();
   } catch (err) {
+    if (signal?.aborted) throw signal.reason;
     if (err instanceof AppError) throw err;
     invalid();
   } finally {

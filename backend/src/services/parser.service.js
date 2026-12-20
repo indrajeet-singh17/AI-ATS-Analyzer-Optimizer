@@ -7,7 +7,9 @@ const logger = require('../utils/logger');
 
 async function parseDocument(buffer, format, options = {}) {
   if (!['pdf', 'docx'].includes(format)) throw new AppError('UNSUPPORTED_FILE_TYPE');
-  const limits = { ...extraction, ...options };
+  const { signal, ...limitOptions } = options;
+  signal?.throwIfAborted();
+  const limits = { ...extraction, ...limitOptions };
   const worker = fork(require.resolve('../parsers/extraction.worker'), [], {
     execArgv: ['--max-old-space-size=' + limits.heapMiB],
     serialization: 'advanced',
@@ -16,9 +18,13 @@ async function parseDocument(buffer, format, options = {}) {
   });
   const closed = new Promise(resolve => worker.once('close', resolve));
   let timer;
+  let abort;
   try {
     const result = await new Promise((resolve, reject) => {
       timer = setTimeout(() => reject(new AppError('PARSE_TIMEOUT')), limits.timeoutMs);
+      abort = () => reject(signal.reason);
+      signal?.addEventListener('abort', abort, { once: true });
+      if (signal?.aborted) return abort();
       worker.once('message', resolve);
       const failed = () => reject(new AppError('PARSE_FAILED'));
       worker.on('error', failed);
@@ -32,6 +38,7 @@ async function parseDocument(buffer, format, options = {}) {
     return parsed.data;
   } finally {
     clearTimeout(timer);
+    if (abort) signal?.removeEventListener('abort', abort);
     // Keep the analysis slot reserved until the parser has actually stopped.
     if (worker.pid && worker.exitCode === null) worker.kill('SIGKILL');
     await closed;

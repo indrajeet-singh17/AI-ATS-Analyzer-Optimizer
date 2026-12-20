@@ -25,7 +25,7 @@ function capacity(max) {
       active--;
     }
     // Release on upload/validation failures. Once the controller starts, keep
-    // its slot even if the browser disconnects while a model is still running.
+    // its slot until cancellation or completion has been handled.
     res.once('close', release);
     res.once('finish', release);
     res.locals.startAnalysis = () => {

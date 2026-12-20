@@ -53,5 +53,11 @@ The same error envelope and upload/parser/security errors remain supported.
 Provider failures return HTTP 502, 503 or 504 when neither local score is available.
 Local mode with no available score returns 422 INSUFFICIENT_ANALYSIS.
 
-The existing fallback chain is retained, and its total time may still exceed
-the browser timeout. Request deadlines and retry changes belong to Phase 11.
+Phase 11 bounds AI calls, retries and validation to a shared 40-second budget
+by default, with at most 15 seconds for any model and one additional transient
+retry per model. The post-upload processing budget defaults to 60 seconds.
+When that budget expires before local analysis is available, the API returns
+HTTP 504 ANALYSIS_TIMEOUT. When local scores are available, AI deadline expiry
+returns the same verified partial result with an ANALYSIS_TIMEOUT warning.
+The browser transport allows 90 seconds. Client disconnects cancel local
+processing and in-flight provider requests. The response schema is unchanged.

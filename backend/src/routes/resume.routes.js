@@ -4,6 +4,10 @@ const { validateUploadRequest, verifyResume } = require('../middlewares/validate
 const { analyzeResume } = require('../controllers/resume.controller');
 const { limit, capacity } = require('../middlewares/rateLimit.middleware');
 const AppError = require('../errors/AppError');
+const AnalysisError = require('../errors/AnalysisError');
+const ProviderError = require('../errors/ProviderError');
+const { createDeadline } = require('../utils/requestDeadline');
+const { getAiRuntime } = require('../config/aiRuntime.config');
 
 function receiveResume(req, res, next) {
   if (!req.is('multipart/form-data')) return next(new AppError('INVALID_REQUEST'));
@@ -23,12 +27,29 @@ module.exports = function resumeRoutes(env) {
     (req, res, next) => {
       if (res.destroyed) return;
       const release = res.locals.startAnalysis();
+      const disconnected = new AbortController();
+      const onClose = () => {
+        if (!res.writableFinished) disconnected.abort(new ProviderError('cancelled'));
+      };
+      res.once('close', onClose);
+      req.aiRuntime = getAiRuntime(env);
+      req.aiModels = env.OPENROUTER_MODELS;
+      req.analysisDeadline = createDeadline(req.aiRuntime.requestTimeoutMs, {
+        parentSignal: disconnected.signal, reason: new AnalysisError('ANALYSIS_TIMEOUT')
+      });
       verifyResume(req)
         .then(() => {
-          if (!res.destroyed) return analyzeResume(req, res, next);
+          if (!res.destroyed) {
+            req.analysisDeadline.check();
+            return analyzeResume(req, res, next);
+          }
         })
-        .finally(release)
-        .catch(next);
+        .finally(() => {
+          res.off('close', onClose);
+          req.analysisDeadline.dispose();
+          release();
+        })
+        .catch(error => { if (!res.destroyed) next(error); });
     }
   );
   return router;

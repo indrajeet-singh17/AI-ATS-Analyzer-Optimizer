@@ -35,8 +35,9 @@ unavailable data from zero and empty findings.
 - The Phase 5 production npm audit reported proxy-addr (critical), @xmldom/xmldom,
   body-parser, openai and zod (high), and qs (moderate). Review separately before release.
 - Quotas and concurrency counters are process-local. Restarts reset them and replicas do not share them.
-- The model chain can outlast the browser timeout. Provider availability, retries and live
-  responses are outside these isolated tests.
+- The provider chain has bounded retries and deadlines. Live model availability,
+  account eligibility and latency remain unverified. Upload time and synchronous
+  operations may extend total wall-clock time; remote computation may continue after cancellation.
 - Production startup still requires an AI key. Local-only selection is available in
   the API. The browser upload UI continues to request AI-assisted analysis until
   the privacy and processing-preference work.

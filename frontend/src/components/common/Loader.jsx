@@ -4,7 +4,7 @@ import { Cpu, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
 const steps = [
   "Parsing document structure & extracting plain text...",
   "Analyzing resume sections against ATS compliance rules...",
-  "Initiating OpenRouter AI model (DeepSeek / Qwen / Llama)...",
+  "Requesting AI coaching from OpenRouter...",
   "Evaluating keyword density & technical skill match...",
   "Generating actionable bullet rewrites & recommendations..."
 ];

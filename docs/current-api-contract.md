@@ -106,4 +106,4 @@ UploadPage reads error.message. Current examples follow.
 | 502 | AI_RESPONSE_INVALID | Last model returned invalid or empty analysis and local results unavailable |
 | 503 | AI_SERVICE_UNAVAILABLE | Missing usable key or final provider failure and local results unavailable |
 | 503 | ANALYSIS_BUSY | All analysis slots occupied |
-| 504 | ANALYSIS_TIMEOUT | Final attempt failed with an identifiable timeout and local results unavailable |
+| 504 | ANALYSIS_TIMEOUT | Provider or post-upload processing deadline exceeded and local results unavailable |

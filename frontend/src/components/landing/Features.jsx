@@ -28,7 +28,7 @@ const features = [
     color: 'text-accent-cyan',
     bg: 'bg-cyan-500/10 border-cyan-500/20',
     title: 'Resilient Multi-Model AI',
-    description: 'Powered by an OpenRouter priority fallback chain (DeepSeek, Qwen, Llama, Gemma) ensuring 99.9% uptime and instant answers.'
+    description: 'Uses a bounded OpenRouter fallback chain and preserves verified local analysis if coaching is unavailable.'
   }
 ];
 

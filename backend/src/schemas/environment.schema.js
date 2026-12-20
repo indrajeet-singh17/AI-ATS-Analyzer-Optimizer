@@ -1,4 +1,6 @@
 const { z } = require('zod');
+const { MODEL_PRIORITY_LIST } = require('../config/aiModels.config');
+const { DEFAULTS } = require('../config/aiRuntime.config');
 
 const number = (min, max, fallback) => z.string().regex(/^\d+$/)
   .transform(Number).pipe(z.number().int().min(min).max(max)).default(String(fallback));
@@ -22,6 +24,14 @@ const schema = z.object({
     const url = new URL(value);
     return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash;
   }).default('https://openrouter.ai/api/v1'),
+  OPENROUTER_MODELS: z.string().default(MODEL_PRIORITY_LIST.join(','))
+    .transform(value => value.split(',').map(model => model.trim()))
+    .pipe(z.array(z.enum(MODEL_PRIORITY_LIST)).min(1).max(3).refine(models => new Set(models).size === models.length)),
+  ANALYSIS_DEADLINE_MS: number(1, 60000, DEFAULTS.ANALYSIS_DEADLINE_MS),
+  AI_TOTAL_TIMEOUT_MS: number(1, 45000, DEFAULTS.AI_TOTAL_TIMEOUT_MS),
+  AI_MODEL_TIMEOUT_MS: number(1, 15000, DEFAULTS.AI_MODEL_TIMEOUT_MS),
+  AI_MAX_RETRIES_PER_MODEL: number(0, 1, DEFAULTS.AI_MAX_RETRIES_PER_MODEL),
+  AI_RETRY_DELAY_MS: number(0, 5000, DEFAULTS.AI_RETRY_DELAY_MS),
   TRUST_PROXY_HOPS: number(0, 10, 0),
   API_WINDOW_MS: number(1, 86400000, 60000),
   API_MAX_REQUESTS: number(1, 1000000, 100),
@@ -29,6 +39,12 @@ const schema = z.object({
   ANALYSIS_MAX_REQUESTS: number(1, 1000000, 10),
   ANALYSIS_MAX_CONCURRENT: number(1, 1000, 4)
 }).superRefine((env, ctx) => {
+  if (env.AI_TOTAL_TIMEOUT_MS > env.ANALYSIS_DEADLINE_MS) {
+    ctx.addIssue({ code: 'custom', path: ['AI_TOTAL_TIMEOUT_MS'], message: 'Must fit the analysis deadline' });
+  }
+  if (env.AI_MODEL_TIMEOUT_MS > env.AI_TOTAL_TIMEOUT_MS) {
+    ctx.addIssue({ code: 'custom', path: ['AI_MODEL_TIMEOUT_MS'], message: 'Must fit the AI deadline' });
+  }
   if (env.NODE_ENV !== 'production') return;
   for (const field of ['FRONTEND_URL', 'OPENROUTER_API_KEY']) {
     if (!env[field] || ['dummy_key', 'your_openrouter_api_key_here'].includes(env[field])) {

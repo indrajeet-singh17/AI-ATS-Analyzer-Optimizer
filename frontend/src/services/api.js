@@ -9,7 +9,7 @@ const apiClient = axios.create({
   headers: {
     'Accept': 'application/json',
   },
-  timeout: 120000, // 2 minutes timeout to handle Render free-tier cold starts (sleeping servers take ~30s to boot)
+  timeout: 90000, // Allows the server's 60-second processing budget plus transport overhead.
 });
 
 /**
@@ -18,7 +18,7 @@ const apiClient = axios.create({
  * @param {string} jobDescription 
  * @returns {Promise<Object>} API Response data
  */
-export const analyzeResume = async (resumeFile, jobDescription = '', analysisMode = 'ai_assisted') => {
+export const analyzeResume = async (resumeFile, jobDescription = '', analysisMode = 'ai_assisted', { signal } = {}) => {
   const formData = new FormData();
   formData.append('resume', resumeFile);
   if (jobDescription && jobDescription.trim()) {
@@ -29,6 +29,7 @@ export const analyzeResume = async (resumeFile, jobDescription = '', analysisMod
   }
 
   const response = await apiClient.post('/api/resume/analyze', formData, {
+    signal,
     headers: {
       'Content-Type': 'multipart/form-data',
     },

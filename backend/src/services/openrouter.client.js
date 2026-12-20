@@ -1,62 +1,47 @@
 const OpenAI = require('openai');
 const env = require('../config/env');
-const logger = require('../utils/logger');
+const ProviderError = require('../errors/ProviderError');
 
-// Initialize OpenAI client configured for OpenRouter
 const openaiClient = new OpenAI({
-  baseURL: env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1',
+  baseURL: env.OPENROUTER_BASE_URL,
   apiKey: env.OPENROUTER_API_KEY || 'dummy_key',
+  maxRetries: 0,
   defaultHeaders: {
-    'HTTP-Referer': env.FRONTEND_URL || 'http://localhost:5173',
+    'HTTP-Referer': env.FRONTEND_URL,
     'X-Title': 'AI Resume Analyzer & ATS Optimizer'
   }
 });
 
-/**
- * Executes a completion request against OpenRouter for a specific model
- * @param {string} modelName 
- * @param {string} systemPrompt 
- * @param {string} userPrompt 
- * @param {number} timeoutMs 
- * @returns {Promise<string>} Raw text output from model
- */
-async function callOpenRouterModel(modelName, systemPrompt, userPrompt, timeoutMs = 35000) {
-  logger.info(`Sending completion request to OpenRouter model: [${modelName}]`);
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await openaiClient.chat.completions.create({
-      model: modelName,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ],
-      temperature: 0.2, // Low temperature for consistent JSON structure
-      max_tokens: 3000
-    }, {
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
-
-    const content = response.choices?.[0]?.message?.content;
-    if (!content || !content.trim()) {
-      throw new Error(`Empty response returned from model [${modelName}]`);
-    }
-
-    return content.trim();
-
-  } catch (err) {
-    clearTimeout(timeoutId);
-    if (err.name === 'AbortError') {
-      throw new Error(`Request to model [${modelName}] timed out after ${timeoutMs}ms`);
-    }
-    throw err;
+async function callOpenRouterModel(modelName, systemPrompt, userPrompt, timeoutMs, signal) {
+  signal?.throwIfAborted();
+  const response = await openaiClient.chat.completions.create({
+    model: modelName,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt }
+    ],
+    temperature: 0.2,
+    max_tokens: 3000,
+    response_format: { type: 'json_object' },
+    provider: { allow_fallbacks: false, require_parameters: true }
+  }, {
+    timeout: timeoutMs,
+    maxRetries: 0,
+    signal
+  });
+  // Some upstream failures arrive in a successful HTTP response.
+  if (response.error) {
+    const error = new Error('Upstream response error');
+    error.status = Number(response.error.code);
+    throw error;
   }
+  const choice = response.choices?.[0];
+  const content = choice?.message?.content;
+  if (['length', 'content_filter', 'error'].includes(choice?.finish_reason) ||
+      typeof content !== 'string' || !content.trim()) {
+    throw new ProviderError('invalid_response');
+  }
+  return content.trim();
 }
 
-module.exports = {
-  callOpenRouterModel
-};
+module.exports = { callOpenRouterModel };
