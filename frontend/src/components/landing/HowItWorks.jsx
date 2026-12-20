@@ -17,8 +17,8 @@ const steps = [
   {
     step: '03',
     icon: CheckCircle2,
-    title: 'Get Instant ATS Breakdown',
-    description: 'Review your score, missing keywords, section feedback, and copy AI-optimized bullet points directly to your resume.'
+    title: 'Review Your Analysis',
+    description: 'Wait for the analysis response, then review available resume quality and job match scores, requirement evidence, and optional verified coaching.'
   }
 ];
 
@@ -28,7 +28,7 @@ export default function HowItWorks() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-white tracking-tight">How It Works</h2>
-          <p className="mt-3 text-gray-400">Three simple steps to transform your application strength</p>
+          <p className="mt-3 text-gray-400">Choose a document, select your analysis preference, and review the available results.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">

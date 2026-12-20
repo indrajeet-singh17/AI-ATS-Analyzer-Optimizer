@@ -43,18 +43,19 @@ test('valid selection and JD are submitted and active memory renders the result'
   await user.type(jd, 'Reporting analyst')
   expect(jd).toHaveValue('Reporting analyst')
   await user.click(button)
-  expect(analyzeResume).toHaveBeenCalledWith(file, 'Reporting analyst', 'local')
+  expect(analyzeResume).toHaveBeenCalledWith(file, 'Reporting analyst', 'local', expect.objectContaining({ signal: expect.any(AbortSignal) }))
   expect(save).toHaveBeenCalledWith({ ...response.data, meta: response.meta })
   expect(await screen.findByText('Analysis Complete')).toBeVisible()
 })
 
-test('API error shows server message and allows retry', async () => {
+test('API error shows safe guidance and allows retry', async () => {
   const { user, input, file, button, save } = setup()
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  analyzeResume.mockRejectedValueOnce({ response: { data: { error: { message: 'Fixture error' } } } })
+  analyzeResume.mockRejectedValueOnce({ response: { status: 500, data: { error: { code: 'INTERNAL_SERVER_ERROR', message: 'Fixture private diagnostic' } } } })
   await user.upload(input, file)
   await user.click(button)
-  expect(await screen.findByText('Fixture error')).toBeVisible()
+  expect(await screen.findByText('An unexpected error occurred.')).toBeVisible()
+  expect(screen.queryByText('Fixture private diagnostic')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Try Again' })).toBeEnabled()
   expect(save).not.toHaveBeenCalled()
 })

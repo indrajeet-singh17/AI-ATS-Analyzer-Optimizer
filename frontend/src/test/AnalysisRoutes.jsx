@@ -11,7 +11,7 @@ export default function AnalysisRoutes({ onSave }) {
   }
   return (
     <Routes>
-      <Route path="/upload" element={<UploadPage setAnalysisResult={save} />} />
+      <Route path="/upload" element={<UploadPage setAnalysisResult={save} clearAnalysisResult={() => setData(null)} />} />
       <Route path="/results" element={<ResultsPage analysisResult={data} onReset={() => setData(null)} />} />
     </Routes>
   )

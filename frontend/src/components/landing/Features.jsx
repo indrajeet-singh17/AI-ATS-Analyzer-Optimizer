@@ -6,15 +6,15 @@ const features = [
     icon: Gauge,
     color: 'text-accent-blue',
     bg: 'bg-blue-500/10 border-blue-500/20',
-    title: 'ATS Compatibility Score',
-    description: 'Get an overall score out of 100 with granular section scores for Skills, Experience, Education, Formatting, and Keywords.'
+    title: 'Resume Quality & Job Match',
+    description: 'Review independent calculated scores, transparent breakdowns and available section evidence. Job matching requires a job description.'
   },
   {
     icon: KeyRound,
     color: 'text-accent-purple',
     bg: 'bg-purple-500/10 border-purple-500/20',
-    title: 'Intelligent Keyword Match',
-    description: 'Identify essential industry keywords matched in your resume and reveal missing high-impact terms needed to pass recruiter filters.'
+    title: 'Job Requirement Evidence',
+    description: 'Review recognized required and preferred skills from the supplied job description and matching resume evidence.'
   },
   {
     icon: Edit3,
@@ -41,7 +41,7 @@ export default function Features() {
             Engineered for Job Seekers & Tech Talent
           </h2>
           <p className="mt-3 text-gray-400">
-            Everything you need to optimize your resume and beat automated screening systems.
+            Evidence-based resume assessment, job-specific matching and optional coaching with verified source references.
           </p>
         </div>
 

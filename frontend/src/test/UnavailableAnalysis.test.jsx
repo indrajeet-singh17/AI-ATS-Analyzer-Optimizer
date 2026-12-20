@@ -49,5 +49,5 @@ test.each([
   await user.click(screen.getByRole('button', { name: 'Try Again' }))
   expect(await screen.findByText('Analysis Complete')).toBeVisible()
   expect(analyzeResume).toHaveBeenCalledTimes(2)
-  expect(analyzeResume).toHaveBeenLastCalledWith(file, '', 'local')
+  expect(analyzeResume).toHaveBeenLastCalledWith(file, '', 'local', expect.objectContaining({ signal: expect.any(AbortSignal) }))
 })

@@ -26,7 +26,7 @@ export default function App() {
         <main>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/upload" element={<UploadPage setAnalysisResult={setAnalysisResult} />} />
+            <Route path="/upload" element={<UploadPage setAnalysisResult={setAnalysisResult} clearAnalysisResult={() => setAnalysisResult(null)} />} />
             <Route path="/results" element={<ResultsPage analysisResult={analysisResult} onReset={() => setAnalysisResult(null)} />} />
             <Route path="/privacy" element={<PrivacyPage />} />
           </Routes>

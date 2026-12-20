@@ -18,7 +18,7 @@ const apiClient = axios.create({
  * @param {string} jobDescription 
  * @returns {Promise<Object>} API Response data
  */
-export const analyzeResume = async (resumeFile, jobDescription = '', analysisMode = 'local', { signal } = {}) => {
+export const analyzeResume = async (resumeFile, jobDescription = '', analysisMode = 'local', { signal, onPhaseChange } = {}) => {
   const formData = new FormData();
   formData.append('resume', resumeFile);
   if (jobDescription && jobDescription.trim()) {
@@ -26,8 +26,15 @@ export const analyzeResume = async (resumeFile, jobDescription = '', analysisMod
   }
   formData.append('analysisMode', analysisMode);
 
+  signal?.throwIfAborted();
+  onPhaseChange?.('uploading');
   const response = await apiClient.post('/api/resume/analyze', formData, {
     signal,
+    onUploadProgress: ({ loaded, total }) => {
+      if (!signal?.aborted && Number.isFinite(total) && total > 0 && loaded >= total) {
+        onPhaseChange?.('processing');
+      }
+    },
     headers: {
       'Content-Type': 'multipart/form-data',
     },

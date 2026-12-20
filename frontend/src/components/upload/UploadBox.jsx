@@ -1,12 +1,13 @@
-import React, { useRef, useState } from 'react';
-import { UploadCloud, FileText, Trash2, CheckCircle, AlertCircle, FileCheck } from 'lucide-react';
+import React, { useId, useRef, useState } from 'react';
+import { UploadCloud, Trash2, AlertCircle, FileCheck } from 'lucide-react';
 
-export default function UploadBox({ file, onFileSelect, onFileRemove, error, setError }) {
+export default function UploadBox({ file, onFileSelect, onFileRemove, error, setError, disabled }) {
   const fileInputRef = useRef(null);
+  const inputId = useId();
   const [isDragging, setIsDragging] = useState(false);
 
   const handleFile = (selectedFile) => {
-    if (!selectedFile) return;
+    if (!selectedFile || disabled) return;
 
     setError('');
     if (/\.doc$/i.test(selectedFile.name)) {
@@ -34,7 +35,7 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
   const handleDragOver = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragging(true);
+    if (!disabled) setIsDragging(true);
   };
 
   const handleDragLeave = (e) => {
@@ -47,6 +48,7 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
+    if (disabled) return;
     if (e.dataTransfer.files?.length > 1) {
       setError('Please upload one resume at a time.');
     } else if (e.dataTransfer.files?.[0]) {
@@ -62,7 +64,7 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-semibold text-gray-200">
+      <label htmlFor={inputId} className="block text-sm font-semibold text-gray-200">
         Resume Document <span className="text-rose-400">*</span>
       </label>
 
@@ -71,8 +73,7 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
-          className={`glass-card p-8 rounded-2xl border-2 border-dashed cursor-pointer text-center transition-all flex flex-col items-center justify-center space-y-4 ${
+          className={`glass-card rounded-2xl border-2 border-dashed text-center transition-all ${
             isDragging
               ? 'border-blue-500 bg-blue-500/10 scale-[1.01]'
               : error
@@ -82,20 +83,25 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
         >
           <input
             ref={fileInputRef}
+            id={inputId}
             type="file"
             accept=".pdf,.docx"
             className="hidden"
-            onChange={(e) => handleFile(e.target.files?.[0])}
+            disabled={disabled}
+            onChange={(e) => {
+              handleFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
           />
-          <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-            <UploadCloud className="w-8 h-8 animate-pulse" />
-          </div>
-          <div>
-            <p className="text-base font-semibold text-white">
-              Drag & drop your resume here, or <span className="text-blue-400 underline">browse</span>
-            </p>
-            <p className="text-xs text-gray-400 mt-1">Supports PDF & DOCX (Max 5MB)</p>
-          </div>
+          <button type="button" disabled={disabled} onClick={() => fileInputRef.current?.click()}
+            aria-describedby={error ? inputId + '-error' : inputId + '-help'}
+            className="w-full p-6 sm:p-8 cursor-pointer rounded-2xl flex flex-col items-center justify-center space-y-4 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300">
+            <span className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+              <UploadCloud aria-hidden="true" className="w-8 h-8" />
+            </span>
+            <span className="text-base font-semibold text-white">Choose resume file or drag and drop</span>
+            <span id={inputId + '-help'} className="text-xs text-gray-400">PDF or DOCX, up to 5 MB</span>
+          </button>
         </div>
       ) : (
         <div className="glass-card p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 flex items-center justify-between">
@@ -118,8 +124,10 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
           <button
             type="button"
             onClick={onFileRemove}
-            className="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition-colors ml-4 shrink-0"
+            disabled={disabled}
+            className="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition-colors ml-4 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300"
             title="Remove File"
+            aria-label="Remove File"
           >
             <Trash2 className="w-5 h-5" />
           </button>
@@ -127,7 +135,7 @@ export default function UploadBox({ file, onFileSelect, onFileRemove, error, set
       )}
 
       {error && (
-        <div className="flex items-center space-x-2 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl">
+        <div id={inputId + '-error'} role="alert" className="flex items-center space-x-2 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
