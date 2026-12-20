@@ -10,7 +10,7 @@ module.exports = {
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   },
   multipart: {
-    fileSize: 5 * MiB, files: 1, fields: 1, parts: 2,
+    fileSize: 5 * MiB, files: 1, fields: 2, parts: 3,
     fieldNameSize: 64, fieldSize: 20000, fieldNestingDepth: 0
   },
   archive: {

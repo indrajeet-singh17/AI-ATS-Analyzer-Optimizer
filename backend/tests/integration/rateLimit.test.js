@@ -54,7 +54,10 @@ test('busy requests skip the provider and slots recover after success and errors
   }
   await api.post(endpoint).expect(400);
   provider.mock.mockImplementation(async () => { throw new Error('private failure'); });
-  await upload(api).expect(503).expect(res => assert.equal(res.body.error.code, 'AI_SERVICE_UNAVAILABLE'));
+  await upload(api).expect(200).expect(res => {
+    assert.equal(res.body.meta.analysisMode, 'partial');
+    assert.ok(res.body.meta.warnings.some(warning => warning.code === 'AI_SERVICE_UNAVAILABLE'));
+  });
   provider.mock.mockImplementation(async () => valid);
   await upload(api).expect(200);
 });

@@ -18,11 +18,14 @@ const apiClient = axios.create({
  * @param {string} jobDescription 
  * @returns {Promise<Object>} API Response data
  */
-export const analyzeResume = async (resumeFile, jobDescription = '') => {
+export const analyzeResume = async (resumeFile, jobDescription = '', analysisMode = 'ai_assisted') => {
   const formData = new FormData();
   formData.append('resume', resumeFile);
   if (jobDescription && jobDescription.trim()) {
     formData.append('jobDescription', jobDescription.trim());
+  }
+  if (analysisMode !== 'ai_assisted') {
+    formData.append('analysisMode', analysisMode);
   }
 
   const response = await apiClient.post('/api/resume/analyze', formData, {

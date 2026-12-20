@@ -1,4 +1,4 @@
-# API contract after Phase 8
+# API contract after Phase 9
 
 This describes observed behavior, including [known defects](known-defects.md).
 The application exposes two routes without authentication.
@@ -21,6 +21,7 @@ and waits up to 120 seconds.
 | --- | --- |
 | resume | One nonempty PDF or DOCX up to 5 MiB. Extension and detected content must agree. Specific MIME types must match. Generic application/octet-stream is allowed after verification. |
 | jobDescription | Optional single string. Trimmed before checking the 5,000 UTF-16 code unit limit. Defaults to an empty string. |
+| analysisMode | Optional `ai_assisted` (default) or `local`. Local mode skips the external provider. |
 
 Unknown text fields, repeated descriptions and non-multipart requests are rejected.
 
@@ -40,22 +41,25 @@ is shared by the API and frontend tests. The normalized provider result has the 
 | Fields | Type |
 | --- | --- |
 | atsScore | Calculated Resume Quality Score, integer from 0 to 100 or null |
-| detectedRole, resumeSummary, experienceAnalysis, educationAnalysis, finalRecommendation | Strings |
+| detectedRole, resumeSummary, experienceAnalysis, educationAnalysis, finalRecommendation | Strings or null when coaching is unavailable |
+| resumeQualityScore, jobMatchScore | Independent calculated integer scores or null |
+| qualityBreakdown, jobMatchBreakdown, sectionBreakdowns | Calculated category breakdowns without raw supporting text |
+| keywordEvidence, deterministicFeedback | Structured skill matching and verified scoring observations |
 | strengths, weaknesses, matchedKeywords, missingKeywords, recommendedKeywords, skillsDetected, suggestedSkills, grammarSuggestions, formattingSuggestions, atsIssues | Arrays of strings |
 | sectionScores | Calculated integer scores or null for skills, projects, experience, education, keywords, formatting |
 | sectionWiseFeedback | Strings for summary, experience, education, skills, projects. |
 | improvedBulletPoints | Array of objects with original and improved strings |
 
-Metadata contains `modelUsed` (string), `processingTimeMs` (number) and `extractedLength`
+Metadata contains `modelUsed` (string or null), `processingTimeMs` (number) and `extractedLength`
 (normalized UTF-16 length). Extraction adds `format` (pdf or docx), `pageCount` (PDF
 page count or null for DOCX) and `extractionWarnings` (an array of safe codes).
 Possible warnings are PAGES_WITHOUT_TEXT, DOCX_EXTRACTION_WARNING and
 REPLACEMENT_CHARACTERS. Raw text and paragraph arrays stay out of metadata.
 
 Calculated scores are independent of AI output. Null indicates unavailable evidence.
-The backend computes both quality and job-match breakdowns internally. The legacy
-overall score is resume quality. See [scoring methodology](scoring-methodology.md).
-Metadata adds scoringVersion and scoreBasis.
+The legacy overall score is resume quality. See [scoring methodology](scoring-methodology.md).
+Metadata includes schemaVersion, scoringVersion, scoreBasis, analysisMode, aiStatus,
+jobDescriptionProvided and structured warnings. See [version 2 contract](api-contract-v2.md).
 When a job description is supplied, the backend independently extracts requirements
 and compares them against the resume. The existing matched and missing keyword arrays
 contain unique assessable skill terms from that comparison. A missing term means
@@ -68,8 +72,10 @@ The internal job and resume evidence stays in request memory. A missing job desc
 keeps the existing general AI keyword guidance, with status absent.
 
 Matched and missing keywords must be arrays of nonblank strings. Empty arrays are valid.
-Invalid responses advance to the next configured model. If none succeeds, the final
-attempt determines the error. Partial success on AI failure is scheduled for Phase 9.
+Invalid responses advance to the next configured model. If none succeeds and a local
+score is available, the API returns HTTP 200 with mode partial and a provider warning.
+If neither score is available, the prior provider error status is preserved. Local mode
+requires at least one available score.
 
 UploadPage merges meta into the data object, saves it to React state and passes it in
 router state. ResultsPage prefers router state and redirects to /upload when both are absent.
@@ -91,11 +97,12 @@ UploadPage reads error.message. Current examples follow.
 | 422 | DOCUMENT_LIMIT_EXCEEDED | Archive or extraction limit exceeded |
 | 422 | PARSE_FAILED | Parser failure |
 | 422 | INSUFFICIENT_TEXT | Too little readable text, including blank documents |
+| 422 | INSUFFICIENT_ANALYSIS | Requested local-only analysis has no assessable score |
 | 422 | SCANNED_DOCUMENT_UNSUPPORTED | Every PDF page appears image-only |
 | 504 | PARSE_TIMEOUT | Extraction process exceeded its deadline |
 | 429 | RATE_LIMIT_EXCEEDED | General or analysis quota exceeded. Check Retry-After in seconds. |
 | 500 | INTERNAL_SERVER_ERROR | Default when no more specific status or code exists |
-| 502 | AI_RESPONSE_INVALID | Last model returned invalid or empty analysis |
-| 503 | AI_SERVICE_UNAVAILABLE | Missing usable key or final provider failure |
+| 502 | AI_RESPONSE_INVALID | Last model returned invalid or empty analysis and local results unavailable |
+| 503 | AI_SERVICE_UNAVAILABLE | Missing usable key or final provider failure and local results unavailable |
 | 503 | ANALYSIS_BUSY | All analysis slots occupied |
-| 504 | ANALYSIS_TIMEOUT | Final attempt failed with an identifiable timeout |
+| 504 | ANALYSIS_TIMEOUT | Final attempt failed with an identifiable timeout and local results unavailable |

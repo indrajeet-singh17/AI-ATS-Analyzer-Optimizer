@@ -5,6 +5,7 @@ import JobDescriptionInput from '../components/upload/JobDescriptionInput';
 import Loader from '../components/common/Loader';
 import Toast from '../components/common/Toast';
 import { analyzeResume } from '../services/api';
+import { adaptAnalysisResponse } from '../adapters/analysisResponse';
 import { Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export default function UploadPage({ setAnalysisResult }) {
@@ -29,10 +30,7 @@ export default function UploadPage({ setAnalysisResult }) {
       const response = await analyzeResume(file, jobDescription);
 
       if (response && response.success && response.data) {
-        const fullData = {
-          ...response.data,
-          meta: response.meta || {}
-        };
+        const fullData = adaptAnalysisResponse(response);
 
         if (setAnalysisResult) {
           setAnalysisResult(fullData);

@@ -1,9 +1,6 @@
 const { parseDocument } = require('../services/parser.service');
-const { analyzeResumeText } = require('../services/ai.service');
-const { extractResumeProfile } = require('../services/resumeExtraction.service');
-const { extractJobProfile } = require('../services/jobDescription.service');
-const { matchJobRequirements, adaptKeywordArrays, publicKeywordSummary } = require('../services/keywordMatching.service');
-const { scoreAnalysis, legacyScores } = require('../services/scoring.service');
+const { analyzeDocument } = require('../services/analysis.service');
+const { buildAnalysisResponse } = require('../adapters/analysisResponse.adapter');
 const logger = require('../utils/logger');
 
 async function analyzeResume(req, res, next) {
@@ -16,36 +13,12 @@ async function analyzeResume(req, res, next) {
     // 1. Extract raw text from resume buffer (PDF or DOCX)
     const document = await parseDocument(file.buffer, req.document.format);
     if (res.destroyed) return;
-    const profile = extractResumeProfile(document);
-    const job = extractJobProfile(jobDescription);
-    const comparison = matchJobRequirements(profile, job);
-    const scoring = scoreAnalysis(profile, document, comparison);
-    const resumeText = profile.sourceText;
-    const { metadata, warnings } = document;
-
-    // Only validated model output reaches the success envelope. Failures go to next(error).
-    const { data: analysisResult, modelUsed } = await analyzeResumeText(resumeText, jobDescription, legacyScores(scoring));
-
+    const analysis = await analyzeDocument(document, { jobDescription, analysisMode: req.body.analysisMode });
+    if (res.destroyed) return;
     const processingTimeMs = Date.now() - startTime;
-
-    logger.info(`Resume analysis completed successfully in ${processingTimeMs}ms using model [${modelUsed}]`);
-
-    // 3. Return normalized ATS analysis response
-    res.status(200).json({
-      success: true,
-      data: adaptKeywordArrays(analysisResult, comparison),
-      meta: {
-        modelUsed: modelUsed,
-        processingTimeMs: processingTimeMs,
-        extractedLength: resumeText.length,
-        format: req.document.format,
-        pageCount: metadata.pageCount,
-        extractionWarnings: warnings,
-        jobMatching: publicKeywordSummary(comparison),
-        scoringVersion: scoring.scoringVersion,
-        scoreBasis: 'resume-quality'
-      }
-    });
+    const response = buildAnalysisResponse({ ...analysis, processingTimeMs });
+    logger.info(`Resume analysis completed in ${processingTimeMs}ms [${analysis.mode}]`);
+    res.status(200).json(response);
 
   } catch (error) {
     next(error);

@@ -25,6 +25,10 @@ test('same upload with radically different provider scores and fallback models r
   assert.equal(first.body.data.atsScore, second.body.data.atsScore);
   assert.deepEqual(first.body.data.sectionScores, second.body.data.sectionScores);
   assert.equal(observed.jobMatchScore, 61);
+  assert.equal(first.body.data.jobMatchScore, 61);
+  assert.equal(first.body.data.resumeQualityScore, 86);
+  assert.deepEqual(first.body.data.qualityBreakdown, second.body.data.qualityBreakdown);
+  assert.deepEqual(first.body.data.jobMatchBreakdown, second.body.data.jobMatchBreakdown);
   assert.equal(first.body.meta.scoreBasis, 'resume-quality');
   assert.equal(first.body.meta.scoringVersion, '1.0.0');
   assert.doesNotMatch(JSON.stringify(first.body.meta), /José|matchedText|sourceText|qualityBreakdown/);

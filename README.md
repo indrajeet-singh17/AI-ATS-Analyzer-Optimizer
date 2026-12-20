@@ -31,7 +31,7 @@ text-based PDF or DOCX of at most 5 MiB. Convert legacy DOC in a word processor 
 uploading. Renaming the extension does not convert the file.
 
 The [document configuration](backend/src/config/document.config.js) limits multipart
-requests to one file and one optional text field, two parts, 64-character field names
+requests to one file and two optional text fields, three parts, 64-character field names
 and 20,000 bytes of field data. The existing 5,000-character job description limit
 still applies. PDF checks cover the header, final trailer and cross-reference location.
 
@@ -66,6 +66,15 @@ qualifications and achievement evidence. Evidence references use UTF-16 offsets 
 the normalized text. The profile is validated before the existing AI analysis.
 Unknown facts remain unavailable. Month-level experience duration counts distinct
 calendar months and requires an explicit reference month for current employment.
+
+## Analysis responses
+
+The versioned API returns independent Resume Quality and Job Match scores and
+calculation breakdowns. AI coaching is optional to the verified scoring result.
+If a provider fails and at least one local score is available, the API returns a
+partial analysis with clear warnings. API clients may request local-only analysis
+by setting `analysisMode=local` in the multipart form. See the
+[version 2 contract](docs/api-contract-v2.md).
 
 ## Backend configuration
 

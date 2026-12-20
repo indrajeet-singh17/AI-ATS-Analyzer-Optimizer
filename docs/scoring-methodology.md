@@ -62,7 +62,7 @@ have no arbitrary numerical penalty.
 
 ## Current API compatibility
 
-Phase 8 calculates both complete breakdowns internally. The existing `atsScore`
+The version 2 response exposes both scores and breakdowns. The existing `atsScore`
 field carries Resume Quality Score, with the six legacy section indicators calculated
 from corresponding evidence. `sectionScores.keywords` is the unweighted coverage
 of assessable distinct job skills, or null without assessable job skills.
@@ -71,9 +71,9 @@ indicators differ from the weighted quality categories and should not be average
 
 Null means unavailable and zero is an observed zero. The current response retains
 `meta.scoringVersion` and `meta.scoreBasis` so consumers can interpret the legacy
-score. The versioned public dual-score and breakdown contract belongs to Phase 9.
+score. The [version 2 contract](api-contract-v2.md) describes the response.
 
 AI provides coaching. Scores in model output are ignored; absent model scores are
 accepted when the remaining response passes the current coaching validation. The
-current endpoint still requires a successful AI response. Provider outages continue
-to use controlled errors until verified partial results are introduced.
+endpoint returns partial results on provider failure when a local score is available,
+and retains controlled errors when neither local score can be calculated.

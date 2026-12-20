@@ -1,4 +1,4 @@
-# Known limitations after Phase 8
+# Known limitations after Phase 9
 
 The original Unicode-loss characterization now verifies preservation. Tests exercise
 the original padded PDF and a compact equivalent, WinAnsi PDF characters, multilingual
@@ -6,10 +6,10 @@ DOCX paragraphs, short documents, mixed pages and parser deadlines.
 
 ## Phase 2 regression coverage
 
-The AI service and HTTP tests now require errors instead of synthetic results after
-missing credentials or model exhaustion. Validator tests reject absent or invalid
-scores and missing keyword lists. Dashboard tests distinguish unavailable data from
-zero scores and empty findings. The upload flow tests cover retry after 502, 503 and 504.
+AI service tests preserve controlled provider errors. HTTP tests require verified
+partial results when scores exist and controlled errors without sufficient evidence.
+Validator tests protect server-calculated scores. Dashboard tests distinguish
+unavailable data from zero and empty findings.
 
 ## Additional limitations
 
@@ -37,6 +37,9 @@ zero scores and empty findings. The upload flow tests cover retry after 502, 503
 - Quotas and concurrency counters are process-local. Restarts reset them and replicas do not share them.
 - The model chain can outlast the browser timeout. Provider availability, retries and live
   responses are outside these isolated tests.
+- Production startup still requires an AI key. Local-only selection is available in
+  the API. The browser upload UI continues to request AI-assisted analysis until
+  the privacy and processing-preference work.
 - Numerical scoring uses initial deterministic evidence-based weights. Calibration
   with representative resumes remains necessary. AI rewrites lack source verification.
 - Browser tests cover page behavior in jsdom. They do not test deployed routing, Axios

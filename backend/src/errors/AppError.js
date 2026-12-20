@@ -1,4 +1,5 @@
 const errors = {
+  INSUFFICIENT_ANALYSIS: [422, 'The document has insufficient recognizable evidence for a local analysis.'],
   INSUFFICIENT_TEXT: [422, 'We could not extract enough readable text. Please upload a text-based PDF or DOCX resume.'],
   SCANNED_DOCUMENT_UNSUPPORTED: [422, 'This PDF appears to contain only images. Please upload a text-based document.'],
   PARSE_FAILED: [422, 'Unable to read this document. Please provide a text-based PDF or DOCX file.'],
