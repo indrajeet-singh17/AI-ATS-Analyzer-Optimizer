@@ -12,6 +12,10 @@ node_modules/
 # Build outputs
 dist/
 build/
+coverage/
+test-results/
+playwright-report/
+.e2e-dist/
 *.log
 
 # IDE & OS

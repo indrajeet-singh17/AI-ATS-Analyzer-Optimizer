@@ -153,14 +153,21 @@ Run the suites and check the production bundle with:
 ```sh
 npm --prefix backend test
 npm --prefix frontend test
+npm --prefix backend run test:coverage
+npm --prefix frontend run test:coverage
+npm --prefix frontend exec -- playwright install chromium
+npm --prefix frontend run test:e2e
 npm --prefix frontend run build
 ```
 
 No running application, API key or external AI service is needed. Supertest uses a temporary
 local listener. Backend test processes replace the environment and OpenRouter client before
-loading the app. Frontend tests run in jsdom with a mocked upload service and share the
-backend's synthetic response fixture. Keep the repository's sample_resume.docx in place.
+loading the app. Frontend Vitest tests run in jsdom with a mocked upload service and share
+synthetic fixtures. Playwright builds an isolated production-mode frontend bundle, starts a
+loopback server with the real API and mock provider, and runs desktop and mobile Chromium flows.
+If using an installed Chromium browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+to its executable instead of downloading Playwright's browser. Keep the repository's
+sample_resume.docx in place for parser fixtures.
 
-Tests labeled **KNOWN DEFECT** pass when they reproduce the baseline bug. Update each
-expectation when fixing the corresponding behavior. See the [API contract](docs/current-api-contract.md)
-and [known defects](docs/known-defects.md).
+See the [regression matrix](docs/test-matrix.md), [synthetic scoring calibration](docs/scoring-calibration.md),
+[API contract](docs/current-api-contract.md) and [known limitations](docs/known-defects.md).

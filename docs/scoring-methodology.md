@@ -5,6 +5,11 @@ profile and evidence-backed job comparison. These weights need calibration again
 representative resumes. Scores measure observable evidence rather than employer
 screening probabilities.
 
+The [synthetic calibration suite](scoring-calibration.md) reconciles exact category
+counts and weighted scores across twelve intentionally constructed career and
+evidence scenarios, without modifying the rubric. The examples establish
+regression expectations. External validation remains outstanding.
+
 ## Calculation
 
 Each category retains its raw numerator, denominator, configured weight, supporting

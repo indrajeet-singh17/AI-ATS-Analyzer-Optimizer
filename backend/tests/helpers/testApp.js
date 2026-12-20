@@ -12,12 +12,13 @@ function substitute(id, exports) {
 const { parseEnvironment } = require('../../src/schemas/environment.schema');
 const env = parseEnvironment({ NODE_ENV: 'test', OPENROUTER_API_KEY: 'fixture-only' });
 const provider = mock.fn(async () => { throw new Error('Unexpected test provider request'); });
+const logger = Object.fromEntries(['info', 'warn', 'error', 'requestFailure', 'extraction'].map(method => [method, mock.fn()]));
 substitute('../../src/config/env', env);
 substitute('../../src/services/openrouter.client', { callOpenRouterModel: provider });
-substitute('../../src/utils/logger', { info() {}, warn() {}, error() {}, requestFailure() {}, extraction() {} });
+substitute('../../src/utils/logger', logger);
 
 const app = require('../../src/app');
 function client(settings = {}) {
   return request(app.createApp({ ...env, ...settings }));
 }
-module.exports = { api: request(app), provider, env, client };
+module.exports = { api: request(app), provider, env, client, logger };

@@ -1,4 +1,4 @@
-# Known limitations after Phase 10
+# Known limitations after Phase 15
 
 The original Unicode-loss characterization now verifies preservation. Tests exercise
 the original padded PDF and a compact equivalent, WinAnsi PDF characters, multilingual
@@ -48,7 +48,8 @@ unavailable data from zero and empty findings.
   selections establish what the resume says, but cannot verify real-world claims.
   The bounded source list and pattern-based instruction filtering can omit useful
   evidence. Recommendations are conditional and constrained to supported categories.
-- Browser tests cover page behavior in jsdom. They do not test deployed routing, Axios
-  transport, visual layout or a live browser-to-server session.
+- Vitest covers page behavior in jsdom and Playwright exercises local browser-to-server
+  flows, Axios transport and desktop/mobile layout against the mocked provider.
+  Deployed routing and live provider behavior remain unverified.
 - Contact filtering is best effort and may omit professional details from coaching.
   Provider and hosting retention practices must be reviewed for each deployment.

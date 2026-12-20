@@ -99,3 +99,19 @@ test('missing key preserves zero job match as a genuine score', async t => {
   assert.equal(body.meta.analysisMode, 'partial');
   assert.equal(provider.mock.callCount(), 0);
 });
+
+test('partial analysis remains honest when job match is zero and resume quality cannot be assessed', async () => {
+  provider.mock.resetCalls();
+  provider.mock.mockImplementation(async () => { throw Object.assign(new Error('private diagnostic'), { status: 401 }); });
+  const buffer = makePdf('Unrelated text without a recognized section or supported resume fact.');
+  const { body } = await api.post('/api/resume/analyze').field('jobDescription', 'Required skills: React')
+    .attach('resume', buffer, 'fixture.pdf').expect(200);
+  assert.equal(body.meta.analysisMode, 'partial');
+  assert.equal(body.data.resumeQualityScore, null);
+  assert.equal(body.data.jobMatchScore, 0);
+  assert.equal(body.data.sectionScores.keywords, 0);
+  assert.deepEqual(body.data.missingKeywords, ['React']);
+  assert.equal(body.data.resumeSummary, null);
+  assert.equal(analysisResponseSchema.safeParse(body).success, true);
+  assert.doesNotMatch(JSON.stringify(body), /private diagnostic/);
+});
