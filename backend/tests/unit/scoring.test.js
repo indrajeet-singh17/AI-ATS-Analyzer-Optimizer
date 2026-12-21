@@ -28,7 +28,7 @@ test('golden fixture independently reconciles approved quality and match weights
     [[35,2,3],[25,0,0],[10,0,1],[10,0,0],[10,0,0],[10,2,2]]);
   assert.equal(result.jobMatchScore, Math.round(100 * (35*2/3 + 10) / 55));
   assert.equal(result.sectionScores.keywords, 50);
-  assert.equal(result.scoringVersion, '1.0.0');
+  assert.equal(result.scoringVersion, '1.1.0');
   assert.deepEqual(result, calculate(technical, jd));
   assert.equal(scoringSchema.safeParse(result).success, true);
   for (const c of [...quality.categories, ...job.categories]) {
@@ -87,7 +87,7 @@ test('entry-level and non-technical evidence remains eligible without projects o
   assert.equal(student.sectionScores.projects, null);
   assert.equal(student.sectionScores.experience, null);
   assert.equal(student.qualityBreakdown.categories.find(c => c.key === 'backgroundEvidence').score, 100);
-  assert.equal(student.qualityBreakdown.categories.find(c => c.key === 'achievementSpecificity').score, null);
+  assert.equal(student.qualityBreakdown.categories.find(c => c.key === 'achievementSpecificity').score, 0);
   for (const [role, skills] of roles) {
     const result = calculate('Experience\n'+role+'\nSkills: '+skills, 'Required skills: '+skills);
     assert.ok(result.resumeQualityScore >= 0 && result.resumeQualityScore <= 100);
@@ -101,6 +101,19 @@ test('unclassifiable text is not awarded a score solely because it parsed', () =
   assert.equal(result.resumeQualityScore, null);
   assert.equal(result.sectionScores.formatting, null);
   assert.equal(result.qualityBreakdown.applicableWeight, 0);
+});
+
+test('recognizable resume evidence cannot earn more quality by omitting missing categories', () => {
+  const sparse = calculate('Contact\nEmail: sparse@example.invalid\nSummary\nSeeking an opportunity.\nEducation\nBachelor of Science\nExample University');
+  assert.equal(sparse.resumeQualityScore, 65);
+  assert.equal(sparse.qualityBreakdown.applicableWeight, 100);
+  const unstructured = calculate('React developer seeking opportunities in software development.');
+  assert.ok(unstructured.resumeQualityScore !== null);
+  const categories = Object.fromEntries(unstructured.qualityBreakdown.categories.map(item => [item.key, item.score]));
+  assert.equal(categories.backgroundEvidence, 0);
+  assert.equal(categories.achievementSpecificity, 0);
+  assert.equal(categories.structuralReadability, 0);
+  assert.equal(unstructured.qualityBreakdown.applicableWeight, 100);
 });
 
 test('parsing warning effects are transparent and schema detects tampering', () => {

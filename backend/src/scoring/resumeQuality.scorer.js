@@ -41,27 +41,30 @@ function scoreResumeQuality(profile, document) {
       checks.reduce((sum, item) => sum + item.denominator, 0),
       'Documented role, organization, dates, contribution or qualification fields. Education substitutes for absent work and projects.', sectionEvidence(work)));
   } else {
-    categories.push(make('backgroundEvidence', 0, 0, 'No reliably assessable experience, project or education records.'));
+    categories.push(make('backgroundEvidence', 0, 1, 'No documented experience, project or education record was identified.'));
   }
 
   const distinct = uniqueStatements(profile.achievements.map(item => item.statement));
   const quantified = new Set(profile.achievements.filter(item => item.metrics.length)
     .map(item => item.statement.matchedText.trim().replace(/^[•●▪*-]\s*/, '').toLowerCase()));
   const quantifiedCount = distinct.filter(ref => quantified.has(ref.matchedText.trim().replace(/^[•●▪*-]\s*/, '').toLowerCase())).length;
-  categories.push(make('achievementSpecificity', distinct.length + quantifiedCount, distinct.length * 2,
+  // For a recognizable resume, missing documented evidence is an observed gap.
+  // Keep the quality weights applicable even when a category has no evidence.
+  categories.push(make('achievementSpecificity', distinct.length + quantifiedCount, Math.max(2, distinct.length * 2),
     distinct.length ? 'Each distinct extracted action earns one point and an explicitly stated metric earns one additional point.' :
-      'No supported action statements identified; metric assessment unavailable.', [...distinct, ...profile.metrics.map(metric => metric.evidence)]));
+      'No supported action statements identified; no documented achievement specificity credit.', [...distinct, ...profile.metrics.map(metric => metric.evidence)]));
 
   const presentation = skillList.length > 0;
   const supported = skills.filter(skill => skill.supported.length);
   // The skill list and contextual use are separate one-point checks for distinct skills.
   categories.push(make('skillPresentation', Number(presentation) + supported.length,
-    (presentation || skills.length ? 1 : 0) + skills.length,
+    1 + skills.length,
     'One point for an explicit skill section and one per unique recognized skill with action-context evidence.',
     [...skillList, ...supported.flatMap(skill => skill.supported)]));
 
-  categories.push(make('structuralReadability', populated.length, profile.sections.length,
-    'Ratio of recognized headings that have content; visual formatting cannot be determined from extracted text.',
+  categories.push(make('structuralReadability', populated.length, Math.max(1, profile.sections.length),
+    profile.sections.length ? 'Ratio of recognized headings that have content; visual formatting cannot be determined from extracted text.' :
+      'No recognized section headings were identified; visual formatting cannot be determined from extracted text.',
     populated.map(section => section.heading)));
 
   const warnings = new Set(document.warnings);

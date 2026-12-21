@@ -1,13 +1,13 @@
 # Scoring calibration fixtures
 
-The synthetic Phase 15 fixture set checks scoring rubric version 1.0.0 against
+The synthetic Phase 15 fixture set checks scoring rubric version 1.1.0 against
 different career stages, occupations and evidence patterns. It contains no real
 applicant records. The expected category counts and final scores are derived from
 the documented weights and each constructed resume and job description.
 
 | Scenario | Expected resume quality | Expected job match |
 | --- | ---: | ---: |
-| Student | 82 | 78 |
+| Student | 66 | 78 |
 | Fresh graduate | 85 | 73 |
 | Software engineer | 95 | 73 |
 | Data analyst | 80 | 93 |
@@ -17,7 +17,7 @@ the documented weights and each constructed resume and job description.
 | Experienced manager | 90 | 94 |
 | Career changer | 78 | 18 |
 | Multilingual applicant | 93 | 85 |
-| Minimal employment evidence | 64 | 78 |
+| Minimal employment evidence | 51 | 78 |
 | No numerical achievements | 83 | 100 |
 
 The scores represent these constructed documents and job descriptions. They do
@@ -33,9 +33,10 @@ The [fixture source](../backend/tests/fixtures/scoringCalibration.js) specifies
 the expected numerator and denominator for every quality and match category, as
 well as both final integer scores. The golden suites assert the configured
 category order, weights, applicable weight, raw counts and result, independently
-reconciling the weighted mean. The student has 80 applicable quality weight
-because achievement specificity is unassessed. The fixture's score follows
-from rounding 100 × (20 × 2/3 + 20 × 2/2 + 15 × 1/2 + 15 × 2/2 + 10 × 2/2) / 80.
+reconciling the weighted mean. The student has 100 applicable quality weight
+because missing documented action statements now earn zero in achievement
+specificity. The fixture's score follows from rounding
+20 × 2/3 + 20 × 2/2 + 20 × 0/2 + 15 × 1/2 + 15 × 2/2 + 10 × 2/2 = 66.
 
 Additional cases check partial coverage when specialized tenure is unassessed,
 zero versus unavailable scores, alias repetition, repeated action statements,

@@ -7,7 +7,7 @@ const fixtures = [
     id: 'student',
     lines: ['Education', 'Bachelor of Science', 'Example University', 'Skills: Excel'],
     jd: 'Required skills: Excel',
-    quality: [[2,3], [2,2], [0,0], [1,2], [2,2], [2,2]], qualityScore: 82,
+    quality: [[2,3], [2,2], [0,2], [1,2], [2,2], [2,2]], qualityScore: 66,
     match: [[1,1], [0,0], [0,0], [0,0], [0,0], [0,1]], matchScore: 78
   },
   {
@@ -88,7 +88,7 @@ const fixtures = [
     id: 'minimal-employment',
     lines: ['Experience', 'Customer Service Representative', 'Skills: customer service'],
     jd: 'Required skills: customer service',
-    quality: [[2,3], [1,4], [0,0], [1,2], [2,2], [2,2]], qualityScore: 64,
+    quality: [[2,3], [1,4], [0,2], [1,2], [2,2], [2,2]], qualityScore: 51,
     match: [[1,1], [0,0], [0,0], [0,0], [0,0], [0,1]], matchScore: 78
   },
   {

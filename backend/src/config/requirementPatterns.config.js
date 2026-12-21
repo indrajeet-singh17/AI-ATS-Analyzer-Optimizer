@@ -1,6 +1,9 @@
 module.exports = {
   headings: {
-    required: ['requirements', 'required', 'required skills', 'must have', 'must-have', 'must-have skills', 'minimum qualifications', 'required qualifications', 'essential skills', 'essential requirements'],
+    required: ['requirements', 'required', 'required skills', 'must have', 'must-have', 'must-have skills',
+      'minimum qualifications', 'required qualifications', 'qualifications', 'essential skills', 'essential requirements',
+      'what we are looking for', "what we're looking for", 'what we’re looking for',
+      'what you bring', 'what you will need', "what you'll need", 'what you’ll need'],
     preferred: ['preferred', 'preferred skills', 'preferred qualifications', 'nice to have', 'nice-to-have', 'nice-to-have skills', 'nice to have skills', 'desirable skills', 'bonus skills'],
     responsibilities: ['responsibilities', 'key responsibilities', 'duties', 'what you will do'],
     skills: ['skills', 'technical skills', 'tools and technologies'],

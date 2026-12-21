@@ -44,3 +44,18 @@ test('mixed priorities, alternatives and waived skills are handled conservativel
   assert.equal(job.requirements.find(r => r.term === 'Kotlin').ambiguous, true);
   assert.ok(!job.requirements.some(r => r.term === 'SQL'));
 });
+
+test('candidate requirement headings end employer context without treating employer skills as requirements', () => {
+  for (const heading of ['Qualifications', 'What we are looking for', "What we're looking for",
+    'What we’re looking for', 'What you bring', 'What you will need', "What you'll need", 'What you’ll need']) {
+    const description = 'About us:\nOur company uses Python.\n' + heading +
+      ':\nReact, SQL\nDocker preferred\nBenefits:\nTraining with Java.';
+    const job = extractJobProfile(description);
+    assert.equal(job.status, 'available', heading);
+    assert.deepEqual(job.requirements.map(item => [item.term, item.priority]),
+      [['React', 'required'], ['SQL', 'required'], ['Docker', 'preferred']], heading);
+    for (const item of job.requirements) for (const ref of item.evidence) {
+      assert.equal(job.sourceText.slice(ref.startOffset, ref.endOffset), ref.matchedText);
+    }
+  }
+});

@@ -11,7 +11,7 @@ for (const fixture of fixtures) {
     assert.deepEqual(scoring.qualityBreakdown.categories.map(c => c.key), keys);
     assertGolden(scoring.qualityBreakdown, weights, fixture.quality, fixture.qualityScore);
     assert.equal(scoring.resumeQualityScore, fixture.qualityScore);
-    assert.equal(scoring.scoringVersion, '1.0.0');
+    assert.equal(scoring.scoringVersion, '1.1.0');
     if (fixture.id === 'student' || fixture.id === 'fresh-graduate') {
       assert.equal(scoring.sectionScores.experience, null);
       assert.equal(scoring.sectionScores.education, 100);

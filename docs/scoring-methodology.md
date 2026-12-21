@@ -1,6 +1,6 @@
 # Deterministic scoring methodology
 
-Scoring version 1.0.0 applies initial heuristic weights to the normalized resume
+Scoring version 1.1.0 applies heuristic weights to the normalized resume
 profile and evidence-backed job comparison. These weights need calibration against
 representative resumes. Scores measure observable evidence rather than employer
 screening probabilities.
@@ -20,6 +20,14 @@ nearest integer at the end. Unavailable categories are excluded and applicable w
 is recorded. Identical evidence and configuration give identical scores.
 
 ## Resume Quality Score
+
+For a recognizable resume all six quality category weights apply. Missing
+documented background, action statements, skills or section headings contribute
+zero credit for the corresponding check. A document with no recognizable resume
+evidence still has an unavailable quality score. Individual experience, project
+and education section scores remain unavailable when their records are absent.
+Education continues to substitute for work and projects when applicable.
+This prevents missing evidence from removing weight and increasing quality.
 
 | Category | Weight | Measurement |
 | --- | ---: | --- |

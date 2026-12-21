@@ -30,7 +30,7 @@ test('same upload with radically different provider scores and fallback models r
   assert.deepEqual(first.body.data.qualityBreakdown, second.body.data.qualityBreakdown);
   assert.deepEqual(first.body.data.jobMatchBreakdown, second.body.data.jobMatchBreakdown);
   assert.equal(first.body.meta.scoreBasis, 'resume-quality');
-  assert.equal(first.body.meta.scoringVersion, '1.0.0');
+  assert.equal(first.body.meta.scoringVersion, '1.1.0');
   assert.doesNotMatch(JSON.stringify(first.body.meta), /José|matchedText|sourceText|qualityBreakdown/);
   provider.mock.mockImplementation(mockCoaching);
   const third = await request();

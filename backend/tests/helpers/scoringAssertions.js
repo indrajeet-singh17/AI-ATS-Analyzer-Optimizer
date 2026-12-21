@@ -16,7 +16,7 @@ function assertScoredAnalysis(body, expected) {
   for (const score of [atsScore, ...Object.values(sectionScores)]) {
     assert.ok(score === null || Number.isInteger(score) && score >= 0 && score <= 100);
   }
-  assert.equal(body.meta.scoringVersion, '1.0.0');
+  assert.equal(body.meta.scoringVersion, '1.1.0');
   assert.equal(body.meta.scoreBasis, 'resume-quality');
   assert.equal(body.meta.schemaVersion, '2.0');
   assert.equal(body.meta.analysisMode, 'complete');
