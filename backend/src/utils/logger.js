@@ -1,10 +1,12 @@
 const { MODEL_PRIORITY_LIST } = require('../config/aiModels.config');
-const events = new Set(['Document extracted', 'Request failed', 'Resume analysis completed', 'Provider attempt failed', 'Server running']);
+const events = new Set(['Document extracted', 'Request failed', 'Resume analysis completed', 'Provider attempt failed',
+  'Server running', 'Server draining', 'Server stopped', 'Shutdown deadline exceeded', 'Server startup failed']);
 const safeCodes = new Set([
   'INSUFFICIENT_ANALYSIS', 'INSUFFICIENT_TEXT', 'SCANNED_DOCUMENT_UNSUPPORTED', 'PARSE_FAILED', 'PARSE_TIMEOUT',
   'EMPTY_FILE', 'FILE_TOO_LARGE', 'UNSUPPORTED_FILE_TYPE', 'FILE_TYPE_MISMATCH', 'INVALID_DOCUMENT',
   'DOCUMENT_LIMIT_EXCEEDED', 'ORIGIN_DENIED', 'RATE_LIMIT_EXCEEDED', 'ANALYSIS_BUSY', 'INVALID_REQUEST',
-  'AI_SERVICE_UNAVAILABLE', 'AI_RESPONSE_INVALID', 'ANALYSIS_TIMEOUT', 'INTERNAL_SERVER_ERROR'
+  'AI_SERVICE_UNAVAILABLE', 'AI_RESPONSE_INVALID', 'ANALYSIS_TIMEOUT', 'INTERNAL_SERVER_ERROR',
+  'SERVICE_DRAINING', 'INVALID_CONFIGURATION', 'UNSUPPORTED_NODE', 'STARTUP_FAILED', 'LISTEN_FAILED'
 ]);
 const extractionWarnings = new Set(['PAGES_WITHOUT_TEXT', 'DOCX_EXTRACTION_WARNING', 'REPLACEMENT_CHARACTERS']);
 const nonnegative = value => Number.isSafeInteger(value) && value >= 0;
@@ -21,6 +23,8 @@ const validators = {
   mode: value => ['local', 'partial', 'complete'].includes(value),
   model: value => MODEL_PRIORITY_LIST.includes(value),
   environment: value => ['development', 'production', 'test'].includes(value),
+  configurationFields: value => Array.isArray(value) && value.length <= 32 &&
+    value.every(field => typeof field === 'string' && /^[A-Z_0-9.]{1,64}$/.test(field)),
   warnings: value => Array.isArray(value) && value.length <= 3 && value.every(item => extractionWarnings.has(item))
 };
 

@@ -38,7 +38,7 @@ const data = z.object({
   strengths: strings, weaknesses: strings, matchedKeywords: strings, missingKeywords: strings,
   recommendedKeywords: strings, skillsDetected: strings, suggestedSkills: strings,
   grammarSuggestions: strings, formattingSuggestions: strings, atsIssues: strings,
-  sectionWiseFeedback: z.record(z.string()),
+  sectionWiseFeedback: z.record(z.string(), z.string()),
   improvedBulletPoints: z.array(verifiedRewriteSchema),
   deterministicFeedback: strings,
   keywordEvidence: z.array(z.object({

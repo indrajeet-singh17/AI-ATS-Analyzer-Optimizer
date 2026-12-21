@@ -12,6 +12,8 @@ test('real API scores, evidence disclosures and verified copy render in a respon
   await page.getByRole('radio', { name: /Allow external AI coaching/ }).check();
   const result = await submit(page);
   expect(result.status()).toBe(200);
+  expect(new URL(result.url()).origin).toBe('http://127.0.0.1:4188');
+  expect(result.headers()['access-control-allow-origin']).toBe('http://127.0.0.1:4187');
   const body = await result.json();
   await expect(page.getByText('Analysis Complete', { exact: true })).toBeVisible();
   const quality = page.getByRole('region', { name: 'Resume Quality Score' });

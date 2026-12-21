@@ -4,7 +4,6 @@ const { client, env, provider } = require('../helpers/testApp');
 const { word } = require('../fixtures/documents/multilingualFixtures');
 const { makePdf } = require('../fixtures/resumeSamples');
 const { technical } = require('../fixtures/resumeProfiles');
-const valid = require('../fixtures/validAnalysis.json');
 const { mockCoaching } = require('../fixtures/validCoaching');
 const { analysisResponseSchema } = require('../../src/schemas/analysisResponse.schema');
 

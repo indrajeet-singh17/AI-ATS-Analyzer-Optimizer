@@ -14,6 +14,7 @@ const errors = {
   ORIGIN_DENIED: [403, 'This origin is not allowed.'],
   RATE_LIMIT_EXCEEDED: [429, 'Too many requests. Please try again later.'],
   ANALYSIS_BUSY: [503, 'Analysis capacity is full. Please try again later.'],
+  SERVICE_DRAINING: [503, 'The analysis service is restarting. Please try again shortly.'],
   INVALID_REQUEST: [400, 'Invalid resume request. Check the file and job description.'],
   MISSING_RESUME: [400, 'No resume file attached. Please select a PDF or DOCX resume.']
 };

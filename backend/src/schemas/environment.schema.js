@@ -3,7 +3,7 @@ const { MODEL_PRIORITY_LIST } = require('../config/aiModels.config');
 const { DEFAULTS } = require('../config/aiRuntime.config');
 
 const number = (min, max, fallback) => z.string().regex(/^\d+$/)
-  .transform(Number).pipe(z.number().int().min(min).max(max)).default(String(fallback));
+  .transform(Number).pipe(z.number().int().min(min).max(max)).prefault(String(fallback));
 
 const origin = z.string().trim().refine(value => {
   try {
@@ -19,6 +19,7 @@ const schema = z.object({
   FRONTEND_URL: origin.optional(),
   ADDITIONAL_ORIGINS: z.string().default('').transform(v => v ? v.split(',') : []).pipe(z.array(origin)),
   OPENROUTER_API_KEY: z.string().trim().default(''),
+  AI_COACHING_ENABLED: z.enum(['true', 'false']).default('true').transform(value => value === 'true'),
   OPENROUTER_BASE_URL: z.string().url().refine(value => {
     if (!URL.canParse(value)) return false;
     const url = new URL(value);
@@ -32,6 +33,8 @@ const schema = z.object({
   AI_MODEL_TIMEOUT_MS: number(1, 15000, DEFAULTS.AI_MODEL_TIMEOUT_MS),
   AI_MAX_RETRIES_PER_MODEL: number(0, 1, DEFAULTS.AI_MAX_RETRIES_PER_MODEL),
   AI_RETRY_DELAY_MS: number(0, 5000, DEFAULTS.AI_RETRY_DELAY_MS),
+  REQUEST_RECEIVE_TIMEOUT_MS: number(1000, 30000, 25000),
+  SHUTDOWN_GRACE_MS: number(1000, 90000, 65000),
   TRUST_PROXY_HOPS: number(0, 10, 0),
   API_WINDOW_MS: number(1, 86400000, 60000),
   API_MAX_REQUESTS: number(1, 1000000, 100),
@@ -46,10 +49,18 @@ const schema = z.object({
     ctx.addIssue({ code: 'custom', path: ['AI_MODEL_TIMEOUT_MS'], message: 'Must fit the AI deadline' });
   }
   if (env.NODE_ENV !== 'production') return;
-  for (const field of ['FRONTEND_URL', 'OPENROUTER_API_KEY']) {
+  const required = ['FRONTEND_URL'];
+  if (env.AI_COACHING_ENABLED) required.push('OPENROUTER_API_KEY');
+  for (const field of required) {
     if (!env[field] || ['dummy_key', 'your_openrouter_api_key_here'].includes(env[field])) {
       ctx.addIssue({ code: 'custom', path: [field], message: 'Required in production' });
     }
+  }
+  if (env.FRONTEND_URL && !env.FRONTEND_URL.startsWith('https://')) {
+    ctx.addIssue({ code: 'custom', path: ['FRONTEND_URL'], message: 'HTTPS is required in production' });
+  }
+  if (env.ADDITIONAL_ORIGINS.some(value => !value.startsWith('https://'))) {
+    ctx.addIssue({ code: 'custom', path: ['ADDITIONAL_ORIGINS'], message: 'HTTPS is required in production' });
   }
 });
 
@@ -57,7 +68,10 @@ function parseEnvironment(input) {
   const result = schema.safeParse(input);
   if (!result.success) {
     const fields = result.error.issues.map(issue => issue.path.join('.'));
-    throw new Error('Missing or invalid configuration: ' + [...new Set(fields)].join(', '));
+    const unique = [...new Set(fields)];
+    throw Object.assign(new Error('Missing or invalid configuration: ' + unique.join(', ')), {
+      code: 'INVALID_CONFIGURATION', fields: unique
+    });
   }
   return { FRONTEND_URL: 'http://localhost:5173', ...result.data };
 }

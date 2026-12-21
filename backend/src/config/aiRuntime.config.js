@@ -8,6 +8,7 @@ const DEFAULTS = Object.freeze({
 
 function getAiRuntime(config = {}) {
   return {
+    enabled: config.AI_COACHING_ENABLED !== false,
     requestTimeoutMs: config.ANALYSIS_DEADLINE_MS ?? DEFAULTS.ANALYSIS_DEADLINE_MS,
     totalTimeoutMs: config.AI_TOTAL_TIMEOUT_MS ?? DEFAULTS.AI_TOTAL_TIMEOUT_MS,
     modelTimeoutMs: config.AI_MODEL_TIMEOUT_MS ?? DEFAULTS.AI_MODEL_TIMEOUT_MS,

@@ -13,6 +13,7 @@ const errors = {
   ORIGIN_DENIED: ['This application cannot access the analysis server.', 'Open the configured application address or contact the service operator.', false],
   RATE_LIMIT_EXCEEDED: ['Too many requests.', 'Wait before attempting another analysis.', true],
   ANALYSIS_BUSY: ['Analysis capacity is full.', 'Wait a little before trying again.', true],
+  SERVICE_DRAINING: ['The analysis service is restarting.', 'Please try again shortly.', true],
   AI_SERVICE_UNAVAILABLE: ['Resume analysis is temporarily unavailable.', 'No verified result was returned. Try again later.', true],
   AI_RESPONSE_INVALID: ['Invalid analysis response.', 'The service could not return verified results. Please try again.', true],
   INVALID_ANALYSIS_RESPONSE: ['Analysis returned an invalid response. Please try again.', 'The result could not be displayed safely.', true],

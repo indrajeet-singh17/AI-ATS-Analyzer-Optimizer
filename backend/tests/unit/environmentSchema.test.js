@@ -15,6 +15,18 @@ test('production requires explicit frontend and usable credentials', () => {
   assert.throws(() => parseEnvironment({ ...prod, OPENROUTER_API_KEY: 'dummy_key' }), /OPENROUTER_API_KEY/);
 });
 
+test('production can explicitly disable coaching but still requires secure origins', () => {
+  const config = parseEnvironment({ ...prod, OPENROUTER_API_KEY: '', AI_COACHING_ENABLED: 'false' });
+  assert.equal(config.AI_COACHING_ENABLED, false);
+  assert.equal(config.REQUEST_RECEIVE_TIMEOUT_MS, 25000);
+  assert.equal(config.SHUTDOWN_GRACE_MS, 65000);
+  assert.throws(() => parseEnvironment({ ...prod, FRONTEND_URL: 'http://app.example' }), /FRONTEND_URL/);
+  assert.throws(() => parseEnvironment({ ...prod, ADDITIONAL_ORIGINS: 'http://app.example' }), /ADDITIONAL_ORIGINS/);
+  for (const [key, value] of [['AI_COACHING_ENABLED', 'yes'], ['REQUEST_RECEIVE_TIMEOUT_MS', '30001'], ['SHUTDOWN_GRACE_MS', '999']]) {
+    assert.throws(() => parseEnvironment({ ...prod, [key]: value }), new RegExp(key));
+  }
+});
+
 test('invalid settings fail with field names only', () => {
   for (const [key, value] of [
     ['PORT', '65536'], ['NODE_ENV', 'prod'], ['FRONTEND_URL', 'https://app.example/path'],

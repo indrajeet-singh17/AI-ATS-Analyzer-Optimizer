@@ -19,7 +19,8 @@ const { runModelFallback } = require('./modelFallback.service');
 async function analyzeResumeText(resumeText, jobDescription = '', calculatedScores, resumeProfile, options = {}) {
   options.deadline?.check();
   const key = env.OPENROUTER_API_KEY?.trim();
-  if (!key || key === 'your_openrouter_api_key_here' || key === 'dummy_key') {
+  if ((options.runtime?.enabled ?? env.AI_COACHING_ENABLED) === false ||
+      !key || key === 'your_openrouter_api_key_here' || key === 'dummy_key') {
     throw new AnalysisError('AI_SERVICE_UNAVAILABLE');
   }
 

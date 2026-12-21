@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { docx, makePdf, renamed, generic } = require('../fixtures/documents/documentFixtures');
+const { docx, renamed } = require('../fixtures/documents/documentFixtures');
 const inspect = require('../../src/utils/docxInspector');
 const { archive } = require('../../src/config/document.config');
 

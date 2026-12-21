@@ -3,14 +3,11 @@ const env = require('../config/env');
 const ProviderError = require('../errors/ProviderError');
 const { classifyProviderError } = require('../utils/retryPolicy');
 
-// The installed SDK v4 debug switch can dump request bodies and responses.
-// This process handles personal documents, so disable that SDK debug output.
-if (process.env.DEBUG === 'true') process.env.DEBUG = 'false';
-
 const openaiClient = new OpenAI({
   baseURL: env.OPENROUTER_BASE_URL,
   apiKey: env.OPENROUTER_API_KEY || 'dummy_key',
   maxRetries: 0,
+  logLevel: 'off',
   defaultHeaders: {
     'HTTP-Referer': env.FRONTEND_URL,
     'X-Title': 'AI Resume Analyzer & ATS Optimizer'

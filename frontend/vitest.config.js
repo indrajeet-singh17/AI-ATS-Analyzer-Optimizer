@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    // Keep concurrent DOM workers within a predictable CI resource budget.
+    maxWorkers: 4,
     setupFiles: ['./src/test/setup.js'],
     exclude: [...configDefaults.exclude, 'e2e/**'],
     restoreMocks: true,

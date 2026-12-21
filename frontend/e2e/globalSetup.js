@@ -8,7 +8,8 @@ export default async function globalSetup() {
   const build = spawnSync(process.execPath, [
     path.join(frontend, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', '.e2e-dist'
   ], {
-    cwd: frontend, env: { ...process.env, VITE_API_URL: '', NODE_ENV: 'production' }, stdio: 'inherit', timeout: 120_000
+    cwd: frontend, env: { ...process.env, VITE_API_URL: 'http://127.0.0.1:4188', VERCEL: '', VERCEL_ENV: '', NODE_ENV: 'production' },
+    stdio: 'inherit', timeout: 120_000
   });
   if (build.error || build.status !== 0) throw new Error('Browser test build failed', { cause: build.error });
 

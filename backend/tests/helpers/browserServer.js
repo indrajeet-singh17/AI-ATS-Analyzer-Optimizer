@@ -38,23 +38,33 @@ const app = express();
 const port = 4187;
 app.get('/__test/ready', (req, res) => res.json({ ready: true }));
 app.get('/__test/provider', (req, res) => res.json({ calls: provider.mock.callCount(), cancellations }));
-app.use(createApp({
+const api = createApp({
   ...env, FRONTEND_URL: 'http://127.0.0.1:' + port,
   API_MAX_REQUESTS: 500, ANALYSIS_MAX_REQUESTS: 100, ANALYSIS_MAX_CONCURRENT: 1
-}));
+});
 app.use(express.static(output));
-app.get('*', (req, res) => res.sendFile(path.join(output, 'index.html')));
-const server = app.listen(port, '127.0.0.1', () => {
+for (const { source } of require('../../../frontend/vercel.json').rewrites) {
+  app.get(source, (req, res) => res.sendFile(path.join(output, 'index.html')));
+}
+let listening = 0;
+function ready() {
+  if (++listening !== 2) return;
   console.log('Synthetic browser test server ready');
   process.send?.({ ready: true });
-});
+}
+const servers = [app.listen(port, '127.0.0.1', ready), api.listen(4188, '127.0.0.1', ready)];
 
 let closing = false;
 function shutdown() {
   if (closing) return;
   closing = true;
-  server.close(() => { if (process.connected) process.disconnect(); });
-  server.closeAllConnections();
+  let remaining = servers.length;
+  for (const server of servers) {
+    server.close(() => {
+      if (--remaining === 0 && process.connected) process.disconnect();
+    });
+    server.closeAllConnections();
+  }
 }
 process.on('message', message => { if (message?.shutdown) shutdown(); });
 process.once('disconnect', shutdown);

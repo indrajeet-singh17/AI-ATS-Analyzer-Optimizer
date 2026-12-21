@@ -16,6 +16,7 @@ coverage/
 test-results/
 playwright-report/
 .e2e-dist/
+.vercel/
 *.log
 
 # IDE & OS

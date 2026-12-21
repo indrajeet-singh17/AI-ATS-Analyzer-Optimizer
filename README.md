@@ -26,7 +26,7 @@ ResumeOptimierAi/
 
 ## Resume upload policy
 
-Use Node 22.13 or newer for PDF.js and archive validation. Upload one
+Use Node 22.13 or newer within the Node 22.x series for PDF.js and archive validation. Upload one
 text-based PDF or DOCX of at most 5 MiB. Convert legacy DOC in a word processor before
 uploading. Renaming the extension does not convert the file.
 
@@ -91,9 +91,22 @@ See [data processing](docs/data-processing.md) for details and limitations.
 
 Use the repository root [.env.example](.env.example) as a guide. The backend validates
 configuration before listening. For production set NODE_ENV=production, FRONTEND_URL
-to the exact frontend origin, and OPENROUTER_API_KEY to a non-placeholder backend secret.
+to the exact HTTPS frontend origin, and OPENROUTER_API_KEY to a non-placeholder backend secret when coaching is enabled.
+Set AI_COACHING_ENABLED=false for an explicitly local-only deployment.
 Startup validates presence and format, without contacting OpenRouter. Use only a trusted
 HTTPS endpoint for OPENROUTER_BASE_URL. Development and test can start without a key.
+
+## Release checks
+
+Use Node 22.x (at least 22.13) with both committed lockfiles. Run `npm ci`,
+`npm run lint` and `npm test` in each application, then `npm run build` and
+`npm run test:e2e` in frontend. Install Chromium first with
+`npx playwright install chromium`. The automated suites use synthetic documents
+and mocked AI. The CI workflow runs the same checks, dependency audits and a
+tracked-secret scan without deploying the application.
+
+See [deployment](docs/deployment.md), [release checklist](docs/production-checklist.md),
+[operations](docs/operations.md) and [rollback](docs/rollback.md) before releasing.
 
 ### Provider reliability
 

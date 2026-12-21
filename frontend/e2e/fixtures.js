@@ -7,8 +7,9 @@ const { word } = require('../../backend/tests/fixtures/documents/multilingualFix
 export const test = base.extend({
   page: async ({ page, baseURL }, use) => {
     // Block remote resources, including any accidentally configured API host.
+    const allowed = [baseURL, 'http://127.0.0.1:4188'];
     await page.route('**/*', route =>
-      route.request().url().startsWith(baseURL + '/') ? route.continue() : route.abort());
+      allowed.includes(new URL(route.request().url()).origin) ? route.continue() : route.abort());
     await use(page);
   },
   resume: async ({}, use) => {

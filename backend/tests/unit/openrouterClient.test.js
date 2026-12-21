@@ -14,11 +14,11 @@ require.cache[require.resolve('../../src/config/env')] = {
   loaded: true,
   exports: { OPENROUTER_API_KEY: 'fixture-only', OPENROUTER_BASE_URL: 'https://example.invalid', FRONTEND_URL: 'http://localhost:5173' }
 };
-process.env.DEBUG = 'true';
+process.env.OPENAI_LOG = 'debug';
 const { callOpenRouterModel } = require('../../src/services/openrouter.client');
 
 test('client disables SDK retries and forwards model deadline, signal and JSON mode', async () => {
-  assert.equal(process.env.DEBUG, 'false');
+  assert.equal(constructorOptions.logLevel, 'off');
   const controller = new AbortController();
   create.mock.mockImplementation(async () => ({ choices: [{ message: { content: ' {} ' }, finish_reason: 'stop' }] }));
   assert.equal(await callOpenRouterModel('fixture-model', 'system', 'user', 1200, controller.signal), '{}');

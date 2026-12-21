@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { docx, makePdf, renamed, generic } = require('../fixtures/documents/documentFixtures');
+const { docx, makePdf, generic } = require('../fixtures/documents/documentFixtures');
 const { identify } = require('../../src/utils/fileSignature');
 
 test('uppercase and generic metadata require matching content', () => {
