@@ -38,6 +38,14 @@ test('unlabeled contact header and repeated name stay out of external text and s
   assert.equal(result.sources.get('line-3').original, 'Built SQL reports.');
 });
 
+test('unlabeled name and city-region header above contact details stay out of provider prompts', () => {
+  const profile = extractResumeProfile({ text: 'Example Candidate\nExample City, Example Region\ncontact@example.invalid\nProjects\n• Built SQL reports.', warnings: [] });
+  const result = prepareProviderContent(profile, 'Required skills: SQL');
+  assert.doesNotMatch(JSON.stringify([result.resumeText, ...result.sources.values()]), /Example Candidate|Example City|Example Region|contact@example/);
+  assert.match(result.resumeText, /Built SQL reports/);
+  assert.equal(result.jobDescription, 'Required skills: SQL');
+});
+
 test('structured logs drop raw messages, buffers, filenames and unapproved metadata values', t => {
   const records = [];
   for (const level of ['log', 'warn', 'error']) t.mock.method(console, level, value => records.push(JSON.parse(value)));

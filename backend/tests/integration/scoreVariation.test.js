@@ -71,7 +71,7 @@ test('each upload and job description reaches extraction, scoring and the indepe
     assert.deepEqual(body.data.missingKeywords, expected.missing);
     assert.equal(body.meta.extractedLength, document.text.length);
     assert.equal(body.meta.jobDescriptionProvided, Boolean(job.description));
-    assert.equal(body.meta.scoringVersion, '1.1.0');
+    assert.equal(body.meta.scoringVersion, '1.2.0');
     assert.equal(body.meta.aiStatus, 'not_requested');
     assert.deepEqual(body.data.improvedBulletPoints, []);
     return body.data;

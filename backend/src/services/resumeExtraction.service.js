@@ -112,8 +112,10 @@ function records(sections, kind, classify, startsRecord) {
 
 function experienceFields(line) {
   if (bullet.test(line.value)) return {};
+  const program = /^(.*?\b(?:virtual experience|job simulation|internship program))(?=\s*[-–—|]|$)/i.exec(line.value);
   return {
-    title: labeled(line, 'job title|title|role|position') || (role.test(line.value) ? fact(line) : null),
+    title: labeled(line, 'job title|title|role|position') || (role.test(line.value) ? fact(line) :
+      program ? fact(line, 0, program[1].length) : null),
     employer: labeled(line, 'employer|company|organization') || (organization.test(line.value) && !role.test(line.value) ? fact(line) : null),
     dates: dates(line)
   };
@@ -123,20 +125,32 @@ function educationFields(line) {
   if (bullet.test(line.value)) return {};
   const degree = matchFact(line, /^(?:Bachelor|Master|Doctor)(?:'s)?(?: of [\p{L} ]+?(?= in |$))?|^(?:Ph\.?D\.?|MBA|B\.?Tech|M\.?Tech|B\.?Sc\.?|M\.?Sc\.?|Diploma)(?!\w)/iu);
   const field = matchFact(line, /(?<= in )[\p{L}][\p{L} &/-]+$/u);
+  const period = dates(line);
+  const beforeDates = period ? line.value.slice(0, period.start.evidence.startOffset - line.startOffset).trimEnd() : line.value;
+  const institutionWithLocation = /\b(?:university|college|institute|school)\s*,\s*[\p{L} .-]+$/iu.test(beforeDates);
   return {
     degree: labeled(line, 'degree|qualification') || degree,
     field: labeled(line, 'field|major') || (degree ? field : null),
-    institution: labeled(line, 'institution|university|college') || (organization.test(line.value) ? fact(line) : null),
-    dates: dates(line),
-    year: !dates(line) ? matchFact(line, /^(?:Graduation(?: year)?\s*:\s*)?(?:19|20)\d{2}$/i) : null,
+    institution: labeled(line, 'institution|university|college') ||
+      (organization.test(beforeDates) || institutionWithLocation ? fact(line, 0, beforeDates.length) : null),
+    dates: period,
+    year: !period ? matchFact(line, /^(?:Graduation(?: year)?\s*:\s*)?(?:19|20)\d{2}$/i) : null,
     grade: labeled(line, 'CGPA|GPA|grade|academic result')
   };
 }
 
 function projectFields(line) {
   if (bullet.test(line.value)) return {};
+  // A compact project heading commonly has a title followed by a pipe and
+  // technology stack. Preserve the original title span and record boundaries.
+  const separator = line.value.indexOf('|');
+  const heading = separator > 0 ? line.value.slice(0, separator).trimEnd() : '';
+  const stack = separator > 0 ? line.value.slice(separator + 1).trim() : '';
+  const stackHeading = /^[\p{L}\d][^:|]{1,100}$/u.test(heading) &&
+    extractSkills([{ ...line, value: stack, startOffset: 0, section: 'skills' }]).length > 0;
   return {
     title: labeled(line, 'project|project title|title') ||
+      (stackHeading ? fact(line, 0, heading.length) : null) ||
       (/^[\p{Lu}][\p{L}\d &/-]{2,79}$/u.test(line.value) && /(?:system|dashboard|application|platform|portal|website|project)$/i.test(line.value) ? fact(line) : null)
   };
 }

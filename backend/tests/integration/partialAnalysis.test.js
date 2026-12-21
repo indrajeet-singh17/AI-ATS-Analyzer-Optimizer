@@ -33,7 +33,7 @@ test('complete, partial and local modes preserve identical verified scores and c
   assert.equal(local.meta.aiStatus, 'not_requested');
   for (const result of [complete, partial, local]) {
     assert.equal(result.meta.schemaVersion, '2.0');
-    assert.equal(result.data.resumeQualityScore, 86);
+    assert.equal(result.data.resumeQualityScore, 96);
     assert.equal(result.data.jobMatchScore, 61);
     assert.equal(result.data.atsScore, result.data.resumeQualityScore);
     assert.deepEqual(result.data.qualityBreakdown, complete.data.qualityBreakdown);
@@ -63,7 +63,7 @@ test('no JD and unassessable JD remain distinct, with no fabricated keyword find
   provider.mock.resetCalls();
   for (const [description, expected] of [['', 'absent'], ['Join our team!', 'insufficient']]) {
     const { body } = await upload(buffer, description, 'local').expect(200);
-    assert.equal(body.data.resumeQualityScore, 86);
+    assert.equal(body.data.resumeQualityScore, 96);
     assert.equal(body.data.jobMatchScore, null);
     assert.equal(body.data.jobMatchBreakdown.status, expected);
     assert.equal(body.meta.jobDescriptionProvided, !!description);

@@ -4,11 +4,19 @@ const { evidence } = require('../utils/evidence');
 
 const ambiguous = new Set(['C', 'R', 'JS', 'TS']);
 const contextualSections = new Set(['skills', 'experience', 'projects', 'summary', 'objective', 'education', 'training', 'volunteer', 'achievements', 'unclassified']);
+const integrationAction = /\b(?:integrated|integrating|integrate)\b[^,;.!?\n]{0,80}\b(?:LLMs?|large language models?)\b/gi;
+
+function isExplicitLlmIntegration(value) {
+  return [...value.matchAll(integrationAction)].some(match => match[0] === value) &&
+    !/\b(?:no|not|without)\b/i.test(value);
+}
 
 function extractSkills(lines) {
   const skills = new Map();
   for (const line of lines) {
     if (!contextualSections.has(line.section)) continue;
+    // Profile links beside contact information are not technical skill claims.
+    if (line.section === 'unclassified' && /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(line.value)) continue;
     // URLs and emails are contact evidence, not skill evidence.
     const masked = line.value.replace(/https?:\/\/\S+|www\.\S+|(?:github|linkedin)\.com\/\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, value => ' '.repeat(value.length));
     for (const [canonicalName, terms] of Object.entries(aliases)) {
@@ -33,8 +41,22 @@ function extractSkills(lines) {
           skill.evidence.push(ref);
       }
     }
+    // Recognize an explicitly stated integration action even when the object
+    // is separated from the verb by a provider or model description.
+    if (['projects', 'experience'].includes(line.section)) {
+      for (const match of masked.matchAll(integrationAction)) {
+        const prefix = masked.slice(0, match.index);
+        if (/\b(?:no|not|never|without|want to|learning to)\s*$/i.test(prefix) || !isExplicitLlmIntegration(match[0])) continue;
+        const ref = evidence(line, match.index, match.index + match[0].length);
+        const name = 'LLM integration';
+        if (!skills.has(name)) skills.set(name, { canonicalName: name, matchedTerms: [], evidence: [] });
+        const skill = skills.get(name);
+        if (!skill.matchedTerms.includes(ref.matchedText)) skill.matchedTerms.push(ref.matchedText);
+        if (!skill.evidence.some(item => item.startOffset === ref.startOffset && item.endOffset === ref.endOffset)) skill.evidence.push(ref);
+      }
+    }
   }
   return [...skills.values()];
 }
 
-module.exports = { extractSkills };
+module.exports = { extractSkills, isExplicitLlmIntegration };

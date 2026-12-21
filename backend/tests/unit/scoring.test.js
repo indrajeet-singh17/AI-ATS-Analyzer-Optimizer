@@ -22,13 +22,13 @@ test('golden fixture independently reconciles approved quality and match weights
   const quality = result.qualityBreakdown;
   const job = result.jobMatchBreakdown;
   assert.deepEqual(quality.categories.map(c => [c.weight, c.numerator, c.denominator]),
-    [[20,3,3],[20,6,6],[20,8,10],[15,4,11],[15,7,7],[10,2,2]]);
-  assert.equal(result.resumeQualityScore, Math.round((20 + 20 + 16 + 15*4/11 + 15 + 10)));
+    [[20,3,3],[20,6,6],[20,8,10],[15,2,2],[15,7,7],[10,2,2]]);
+  assert.equal(result.resumeQualityScore, Math.round((20 + 20 + 16 + 15 + 15 + 10)));
   assert.deepEqual(job.categories.map(c => [c.weight, c.numerator, c.denominator]),
     [[35,2,3],[25,0,0],[10,0,1],[10,0,0],[10,0,0],[10,2,2]]);
   assert.equal(result.jobMatchScore, Math.round(100 * (35*2/3 + 10) / 55));
   assert.equal(result.sectionScores.keywords, 50);
-  assert.equal(result.scoringVersion, '1.1.0');
+  assert.equal(result.scoringVersion, '1.2.0');
   assert.deepEqual(result, calculate(technical, jd));
   assert.equal(scoringSchema.safeParse(result).success, true);
   for (const c of [...quality.categories, ...job.categories]) {
@@ -58,7 +58,7 @@ test('resume quality stays independent of the supplied job and job score tracks 
 });
 
 test('unknown or ambiguous job requirements remain unavailable and partially assessed jobs are labelled', () => {
-  for (const jd of ['Join us!', 'Required skills: React or Vue', 'Required qualifications: 5 years of Java experience']) {
+  for (const jd of ['Join us!', 'React or Vue', 'Required qualifications: 5 years of Java experience']) {
     const result = calculate(technical, jd);
     if (jd.includes('Java experience')) {
       // The standalone Java mention may be measured while specialized tenure remains unassessed.

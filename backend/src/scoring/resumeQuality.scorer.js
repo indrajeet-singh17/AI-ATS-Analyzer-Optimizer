@@ -56,10 +56,12 @@ function scoreResumeQuality(profile, document) {
 
   const presentation = skillList.length > 0;
   const supported = skills.filter(skill => skill.supported.length);
-  // The skill list and contextual use are separate one-point checks for distinct skills.
-  categories.push(make('skillPresentation', Number(presentation) + supported.length,
-    1 + skills.length,
-    'One point for an explicit skill section and one per unique recognized skill with action-context evidence.',
+  // Quality measures whether skills are presented and whether their practical
+  // use is documented. Job matching separately measures distinct skill breadth.
+  // A fixed pair of checks avoids rewarding the removal of listed skills.
+  categories.push(make('skillPresentation', Number(presentation) + Number(supported.length > 0),
+    2,
+    'One point for an explicit skill section and one for documented practical skill evidence in work or projects.',
     [...skillList, ...supported.flatMap(skill => skill.supported)]));
 
   categories.push(make('structuralReadability', populated.length, Math.max(1, profile.sections.length),

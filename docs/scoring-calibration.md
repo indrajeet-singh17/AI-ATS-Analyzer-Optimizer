@@ -1,6 +1,6 @@
 # Scoring calibration fixtures
 
-The synthetic Phase 15 fixture set checks scoring rubric version 1.1.0 against
+The synthetic Phase 15 fixture set checks scoring rubric version 1.2.0 against
 different career stages, occupations and evidence patterns. It contains no real
 applicant records. The expected category counts and final scores are derived from
 the documented weights and each constructed resume and job description.
@@ -8,15 +8,15 @@ the documented weights and each constructed resume and job description.
 | Scenario | Expected resume quality | Expected job match |
 | --- | ---: | ---: |
 | Student | 66 | 78 |
-| Fresh graduate | 85 | 73 |
-| Software engineer | 95 | 73 |
-| Data analyst | 80 | 93 |
-| Marketing professional | 76 | 88 |
-| Accountant | 80 | 93 |
+| Fresh graduate | 90 | 73 |
+| Software engineer | 100 | 73 |
+| Data analyst | 83 | 93 |
+| Marketing professional | 83 | 88 |
+| Accountant | 83 | 93 |
 | Healthcare professional | 83 | 100 |
-| Experienced manager | 90 | 94 |
-| Career changer | 78 | 18 |
-| Multilingual applicant | 93 | 85 |
+| Experienced manager | 93 | 94 |
+| Career changer | 83 | 18 |
+| Multilingual applicant | 100 | 85 |
 | Minimal employment evidence | 51 | 78 |
 | No numerical achievements | 83 | 100 |
 

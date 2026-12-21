@@ -22,10 +22,10 @@ test('real API scores, evidence disclosures and verified copy render in a respon
   await expect(job.getByRole('meter')).toHaveAttribute('aria-valuenow', String(body.data.jobMatchScore));
   const qualityBox = await quality.boundingBox();
   const jobBox = await job.boundingBox();
-  if (testInfo.project.use.hasTouch) expect(jobBox.y).toBeGreaterThanOrEqual(qualityBox.y + qualityBox.height);
+  if (testInfo.project.use.hasTouch) expect(qualityBox.y).toBeGreaterThanOrEqual(jobBox.y + jobBox.height);
   else {
     expect(Math.abs(jobBox.y - qualityBox.y)).toBeLessThan(2);
-    expect(jobBox.x).toBeGreaterThan(qualityBox.x);
+    expect(qualityBox.x).toBeGreaterThan(jobBox.x);
   }
   const disclosure = quality.locator('summary').filter({ hasText: 'View resume quality calculation' });
   await disclosure.focus();

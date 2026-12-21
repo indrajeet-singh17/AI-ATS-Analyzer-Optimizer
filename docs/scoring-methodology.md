@@ -1,6 +1,6 @@
 # Deterministic scoring methodology
 
-Scoring version 1.1.0 applies heuristic weights to the normalized resume
+Scoring version 1.2.0 applies heuristic weights to the normalized resume
 profile and evidence-backed job comparison. These weights need calibration against
 representative resumes. Scores measure observable evidence rather than employer
 screening probabilities.
@@ -28,13 +28,18 @@ evidence still has an unavailable quality score. Individual experience, project
 and education section scores remain unavailable when their records are absent.
 Education continues to substitute for work and projects when applicable.
 This prevents missing evidence from removing weight and increasing quality.
+The two skills-presentation checks have a fixed denominator. Deleting listed
+skills cannot improve quality simply by reducing the number of unsupported
+claims; distinct skill coverage remains part of job matching. A project header
+with an explicit technology stack and documented action statements is treated
+as project-associated skill evidence.
 
 | Category | Weight | Measurement |
 | --- | ---: | --- |
 | Section completeness | 20 | Three checks for a contact method, documented background, and summary, objective or identified role/qualification |
 | Background evidence | 20 | Supported experience and project field checks, or education checks when neither is assessable |
 | Achievement specificity | 20 | One point per distinct extracted action statement plus one for an explicitly stated metric, out of twice the number of statements |
-| Skills presentation | 15 | One point for an explicit skills section plus one per distinct recognized skill with an action-context mention, out of one plus the number of recognized skills when assessable |
+| Skills presentation | 15 | Two equally weighted checks: an explicit skills section and documented practical skill evidence in work or projects |
 | Structural readability | 15 | Recognized nonempty sections divided by recognized section headings |
 | Parsing compatibility | 10 | Absence of format-specific extraction warnings and replacement character warnings |
 
@@ -59,7 +64,9 @@ and visual order are outside this method.
 | Domain and role terminology | 10 | Matched assessed domain terms and skills with unspecified priority / assessed terms |
 | Contextual evidence | 10 | Matched unique skills with action-context evidence / matched unique skills |
 
-A job description must yield at least one assessable requirement. No job description
+A clear alternative of known skills in an explicit requirement list (for example,
+Python or JavaScript) is one requirement satisfied by either skill. Other ambiguous
+requirements remain unassessed. A job description must yield at least one assessable requirement. No job description
 or insufficient evidence produces an unavailable Job Match Score. Ambiguous and
 unassessable requirements are excluded and counted separately. A partial match
 indicates that some identified requirements were unassessed. A high result based on

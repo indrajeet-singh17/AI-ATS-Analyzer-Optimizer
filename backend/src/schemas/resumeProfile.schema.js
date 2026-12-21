@@ -3,6 +3,7 @@ const aliases = require('../config/sectionAliases.config');
 const skillAliases = require('../config/skillAliases.config');
 const { extraction } = require('../config/document.config');
 const { detectSections } = require('../services/sectionDetection.service');
+const { isExplicitLlmIntegration } = require('../services/skillExtraction.service');
 
 const kind = z.enum(['unclassified', ...Object.keys(aliases)]);
 const list = schema => z.array(schema).max(extraction.maxChars);
@@ -83,7 +84,9 @@ const schema = z.object({
     const allowed = Object.hasOwn(skillAliases, skill.canonicalName)
       ? new Set(skillAliases[skill.canonicalName].map(term => term.toLowerCase())) : new Set();
     if (names.has(skill.canonicalName) || skill.matchedTerms.some(term => !terms.has(term)) ||
-        [...terms].some(term => !allowed.has(term.toLowerCase()))) invalid();
+        skill.evidence.some(ref => !allowed.has(ref.matchedText.toLowerCase()) &&
+          !(skill.canonicalName === 'LLM integration' && ['projects', 'experience'].includes(ref.section) &&
+            isExplicitLlmIntegration(ref.matchedText)))) invalid();
     names.add(skill.canonicalName);
   }
 });

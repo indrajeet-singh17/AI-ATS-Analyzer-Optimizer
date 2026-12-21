@@ -64,8 +64,9 @@ function extractRequirements(text) {
 
   function add(kind, term, line, ref = evidence(line), options = {}) {
     const id = kind + ':' + term.toLowerCase();
-    const { minimumMonths = null, ambiguous = false } = options;
-    const next = { id, kind, term, priority: line.priority, ambiguous, minimumMonths, evidence: [ref] };
+    const { minimumMonths = null, ambiguous = false, alternatives } = options;
+    const next = { id, kind, term, priority: line.priority, ambiguous, minimumMonths, evidence: [ref],
+      ...(alternatives ? { alternatives } : {}) };
     const previous = requirements.get(id);
     if (!previous) return requirements.set(id, next);
     // A clear required occurrence takes precedence over preferred mentions.
@@ -85,6 +86,16 @@ function extractRequirements(text) {
       continue;
     }
     const explicitList = ['skills', 'required', 'preferred'].includes(line.section);
+    // An explicitly listed "X or Y" of known skills is a single requirement,
+    // not two mandatory skills or an automatically unassessable condition.
+    const options = explicitList ? line.value.replace(/\.$/, '').split(/\s+or\s+/i) : [];
+    const alternatives = options.map(canonicalSkill);
+    if (alternatives.length >= 2 && alternatives.length <= 20 && alternatives.every(Boolean) &&
+        new Set(alternatives).size === alternatives.length) {
+      const unique = [...alternatives].sort((a, b) => a.localeCompare(b, 'en'));
+      add('skill', unique.join(' or '), line, evidence(line), { alternatives: unique });
+      continue;
+    }
     const certification = /\b(?:certification|certified|certificate|licen[cs]e)\b/i.test(line.value) || line.section === 'certification';
     const education = /\b(?:bachelor|master|doctorate|degree|diploma|PhD|MBA)\b/i.test(line.value) || line.section === 'education';
     // A credential name is not an independent skill requirement.
@@ -102,7 +113,7 @@ function extractRequirements(text) {
     // Explicit compact skill lists can include terms outside the vocabulary.
     if (explicitList && (line.skillList || /,|\band\b/i.test(line.value)) && !certification && !education && !alternative && !/\b(?:years?|experience|degree|certificate|certification|license|responsible|proficiency|knowledge|ability)\b/i.test(line.value)) {
       for (const part of splitLine(line, /,\s*|\s+\band\b\s+/i)) {
-        const term = part.value.replace(/[.]$/, '').trim();
+        const term = part.value.replace(/[.]$/, '').replace(/\s+and$/i, '').trim();
         if (!canonicalSkill(term) && /^[\p{L}\p{N}.+#/-]+(?: [\p{L}\p{N}.+#/-]+){0,3}$/u.test(term)
           && !/\b(?:required|preferred|must|skills?|optional|benefits|team|work|you|we|no|without|not)\b/i.test(term)) {
           add('skill', term, part, evidence(part, 0, term.length));

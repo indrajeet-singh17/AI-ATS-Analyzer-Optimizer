@@ -7,7 +7,7 @@ const resumes = [
       '• Built React dashboards for 100 users.', '• Developed SQL reports and reduced time by 20%.',
       'Skills: React, SQL, JavaScript'],
     skills: ['React', 'JavaScript', 'SQL'], achievements: 2, metrics: 2,
-    quality: [100, 100, 100, 75, 100, 100], score: 96,
+    quality: [100, 100, 100, 100, 100, 100], score: 100,
     matches: { software: { matched: ['React', 'JavaScript', 'SQL'], missing: [], contextual: 200 / 3, score: 93 },
       healthcare: { matched: [], missing: ['Patient care', 'Clinical documentation'], contextual: null, score: 0 } }
   },

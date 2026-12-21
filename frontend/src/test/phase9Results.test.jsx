@@ -125,6 +125,8 @@ test('score cards expose weighted calculation, exact evidence counts and exclude
   await user.tab()
   expect(screen.getByRole('button', { name: 'Upload New Resume' })).toHaveFocus()
   await user.tab()
+  expect(screen.getByText('View job match calculation').closest('summary')).toHaveFocus()
+  await user.tab()
   expect(disclosure).toHaveFocus()
   await user.click(disclosure)
   expect(details).toHaveAttribute('open')

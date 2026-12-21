@@ -12,6 +12,7 @@ const requirement = z.object({
   term: z.string().min(1).max(5000),
   priority: z.enum(['required', 'preferred', 'unspecified']),
   ambiguous: z.boolean(),
+  alternatives: z.array(z.string().min(1)).min(2).max(20).optional(),
   minimumMonths: z.number().int().positive().nullable(),
   evidence: z.array(evidence).min(1).max(5000)
 }).strict();

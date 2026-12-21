@@ -33,10 +33,14 @@ test('duplicate aliases and repetition do not change coverage or manufacture con
   assert.equal(plain.repetitionWarnings.length, 0);
 });
 
-test('ambiguous alternative and absent descriptions do not invent gaps', () => {
+test('explicit alternatives count once, while ambiguous and absent descriptions do not invent gaps', () => {
   const alternative = compare('Skills: React', 'Required skills: React or Vue');
-  assert.equal(alternative.status, 'insufficient');
-  assert.equal(alternative.requirements.every(r => r.status === 'unassessable'), true);
+  assert.equal(alternative.status, 'available');
+  assert.equal(alternative.requirements.length, 1);
+  assert.equal(alternative.requirements[0].status, 'matched');
+  assert.equal(compare('Skills: SQL', 'Required skills: React or Vue').requirements[0].status, 'missing');
+  assert.equal(compare('Skills: React, Vue', 'Required skills: React or Vue').requirements.length, 1);
+  assert.equal(compare('Skills: React', 'React or Vue').status, 'insufficient');
   assert.deepEqual(adaptKeywordArrays({}, alternative).missingKeywords, []);
   const absent = compare('Skills: React', '');
   assert.equal(absent.status, 'absent');

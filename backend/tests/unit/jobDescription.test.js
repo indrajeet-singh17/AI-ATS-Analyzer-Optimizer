@@ -41,7 +41,7 @@ test('mixed priorities, alternatives and waived skills are handled conservativel
   assert.equal(job.requirements.find(r => r.term === 'React').priority, 'required');
   assert.equal(job.requirements.find(r => r.term === 'Python').priority, 'preferred');
   assert.equal(job.requirements.find(r => r.term === 'Java').priority, 'preferred');
-  assert.equal(job.requirements.find(r => r.term === 'Kotlin').ambiguous, true);
+  assert.deepEqual(job.requirements.find(r => r.term === 'Java or Kotlin').alternatives, ['Java', 'Kotlin']);
   assert.ok(!job.requirements.some(r => r.term === 'SQL'));
 });
 

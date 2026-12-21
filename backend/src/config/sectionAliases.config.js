@@ -10,5 +10,5 @@ module.exports = {
   languages: ['languages', 'language proficiency'],
   training: ['training', 'courses', 'professional development'],
   volunteer: ['volunteer experience', 'community service', 'volunteering'],
-  contact: ['contact', 'contact information', 'personal details']
+  contact: ['contact', 'contact information', 'personal details', 'coding profiles', 'professional links', 'profile links']
 };

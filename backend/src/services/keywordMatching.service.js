@@ -3,10 +3,9 @@ const { phraseMatches } = require('../utils/phraseMatching');
 const { canonicalSkill } = require('../utils/canonicalSkills');
 const { detectRepetition } = require('./keywordIntegrity.service');
 const { matchSchema } = require('../schemas/keywordMatch.schema');
+const { hasContextualSkillEvidence } = require('../scoring/evidence.scorer');
 
 const relevantSections = new Set(['skills', 'experience', 'projects', 'summary', 'objective', 'education', 'training', 'volunteer', 'achievements', 'unclassified']);
-const contextSections = new Set(['experience', 'projects', 'volunteer', 'achievements']);
-const action = /\b(?:built|developed|implemented|managed|used|using|led|delivered|created|supported|analyzed|designed|prepared|provided|worked with|performed|deployed|maintained|trained|integrated)\b/i;
 
 function matchJobRequirements(resume, job) {
   const lines = detectSections(resume.sourceText).content;
@@ -39,10 +38,14 @@ function matchJobRequirements(resume, job) {
 
   const requirements = job.requirements.map(requirement => {
     if (requirement.kind === 'skill') {
-      const refs = skillEvidence(requirement.term);
-      jobSkills.set(requirement.term, { canonicalName: requirement.term, evidence: refs });
+      const terms = requirement.alternatives || [requirement.term];
+      const refs = terms.flatMap(term => {
+        const found = skillEvidence(term);
+        jobSkills.set(term, { canonicalName: term, evidence: found });
+        return found;
+      });
       if (requirement.ambiguous) return result(requirement, 'unassessable', refs, refs.length ? 'mention' : 'none');
-      const contextual = refs.some(ref => contextSections.has(ref.section) && action.test(byParagraph.get(ref.paragraphIndex)?.value || ''));
+      const contextual = refs.some(ref => hasContextualSkillEvidence(resume, ref, byParagraph.get(ref.paragraphIndex)));
       return result(requirement, refs.length ? 'matched' : 'missing', refs, contextual ? 'contextual' : refs.length ? 'mention' : 'none');
     }
     if (requirement.ambiguous) return result(requirement, 'unassessable');

@@ -18,9 +18,13 @@ function prepareProviderContent(profile, jobDescription) {
   }
   // Common unlabeled name immediately above a contact line.
   const first = lines[0];
-  if (first && omitted.has(lines[1]?.paragraphIndex) &&
+  const location = lines[1];
+  const locationHeader = location && /^[\p{L}\p{M}.'’ -]{2,60},\s*[\p{L}\p{M}.'’ -]{2,60}$/u.test(location.value) &&
+    omitted.has(lines[2]?.paragraphIndex);
+  if (first && (omitted.has(location?.paragraphIndex) || locationHeader) &&
       /^[\p{L}\p{M}.'’-]+(?:\s+[\p{L}\p{M}.'’-]+){1,3}$/u.test(first.value)) {
     known.push(first.value);
+    if (locationHeader) known.push(location.value);
     for (const line of lines) {
       if (containsContact(line.value, known)) omitted.add(line.paragraphIndex);
     }
