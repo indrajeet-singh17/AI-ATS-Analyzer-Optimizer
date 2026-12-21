@@ -7,7 +7,11 @@ export default defineConfig(({ command, mode }) => {
   const root = fileURLToPath(new URL('.', import.meta.url))
   const hosted = command === 'build' && (process.env.VERCEL === '1' ||
     ['production', 'preview'].includes(process.env.VERCEL_ENV))
-  const apiUrl = validatePublicEnvironment(loadEnv(mode, root, 'VITE_'), { hosted })
+  const rawEnv = loadEnv(mode, root, 'VITE_')
+const env = Object.fromEntries(
+  Object.entries(rawEnv).filter(([k]) => !k.startsWith('VITE_VERCEL_'))
+)
+const apiUrl = validatePublicEnvironment(env, { hosted })
 
   return {
     plugins: [react()],
